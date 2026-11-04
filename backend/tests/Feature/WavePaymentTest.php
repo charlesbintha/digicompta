@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\Totp;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -107,7 +109,7 @@ class WavePaymentTest extends TestCase
     {
         $id = $this->order();
         $this->checkout($id);
-        $this->actingAs(User::factory()->create(['is_super_admin' => true]));
+        $this->actingAs(User::factory()->create(['is_super_admin' => true, 'two_factor_secret' => Crypt::encryptString(Totp::secret())]));
         foreach (['confirm', 'cancel'] as $action) {
             $this->postJson("/api/v1/admin/orders/$id/decision", ['action' => $action, 'payment_reference' => 'MANUAL'])->assertConflict();
         }
@@ -121,7 +123,7 @@ class WavePaymentTest extends TestCase
         Http::preventStrayRequests();
         Http::fake(['*' => Http::response($this->waveSession($id, ['checkout_status' => 'expired', 'payment_status' => 'cancelled']))]);
         $this->postJson("/api/v1/subscription/orders/$id/wave/refresh")->assertOk()->assertJsonPath('url', null);
-        $this->actingAs(User::factory()->create(['is_super_admin' => true]));
+        $this->actingAs(User::factory()->create(['is_super_admin' => true, 'two_factor_secret' => Crypt::encryptString(Totp::secret())]));
         $this->postJson("/api/v1/admin/orders/$id/decision", ['action' => 'cancel'])->assertOk();
     }
 
@@ -184,5 +186,24 @@ class WavePaymentTest extends TestCase
         $this->checkout($id);
         $this->webhook($this->waveSession($id, ['checkout_status' => 'complete', 'payment_status' => 'succeeded', 'transaction_id' => 'TX3']))->assertOk();
         $this->assertEquals($end->copy()->addDays(30), Carbon::parse(DB::table('companies')->first()->subscription_ends_at));
+    }
+
+    public function test_reconciliation_recovers_missing_callback_without_new_payment_or_notification(): void
+    {
+        $id = $this->order();
+        $this->checkout($id);
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake(['api.wave.com/*' => fn () => Http::response($this->waveSession($id, ['checkout_status' => 'complete', 'payment_status' => 'succeeded', 'transaction_id' => 'RECONCILED1']))]);
+        $this->artisan('digi:wave-reconcile', ['--dry-run' => true])->assertExitCode(0);
+        Http::assertNothingSent();
+        $this->artisan('digi:wave-reconcile')->assertExitCode(0);
+        $this->assertDatabaseHas('subscription_orders', ['id' => $id, 'status' => 'paid']);
+        $end = DB::table('companies')->first()->subscription_ends_at;
+        $this->artisan('digi:wave-reconcile')->assertExitCode(0);
+        $this->assertSame($end, DB::table('companies')->first()->subscription_ends_at);
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => $r->method() === 'GET');
+        $this->assertDatabaseCount('user_notifications', 0);
     }
 }

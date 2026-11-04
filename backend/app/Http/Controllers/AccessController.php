@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\DocumentWorkflow;
 use App\Support\Entitlements;
 use App\Support\InvoiceWorkflow;
 use App\Support\Tenant;
@@ -20,6 +21,7 @@ class AccessController extends Controller
 
         return response()->json(['roles' => array_map(fn (array $role) => [...$role, 'permissions' => Entitlements::filter(Tenant::company($request), $role['permissions'])], Tenant::roleOptions(Tenant::company($request)->id)), 'catalog' => Tenant::catalog(),
             'dependencies' => Tenant::dependencies(),
+            'document_workflows' => Tenant::allows($request, 'workflows.manage') ? ['purchases' => DocumentWorkflow::configuration(Tenant::company($request)->id, 'purchases'), 'expenses' => DocumentWorkflow::configuration(Tenant::company($request)->id, 'expenses')] : [],
             'workflow' => Tenant::allows($request, 'workflows.manage') ? InvoiceWorkflow::configuration(Tenant::company($request)->id) : null]);
     }
 
@@ -68,6 +70,16 @@ class AccessController extends Controller
                         $used = $used || collect(InvoiceWorkflow::snapshot($invoice)['steps'])->contains('role', $key);
                     }
                     abort_if($used, 422, 'Ce rôle intervient dans un circuit de validation. Conservez son droit de validation.');
+                }
+                foreach (['purchases', 'expenses'] as $kind) {
+                    if (! in_array($kind.'.approve', $data['permissions'], true)) {
+                        $config = DocumentWorkflow::configuration(Tenant::company($request)->id, $kind);
+                        $used = $config['enabled'] && collect($config['steps'])->contains('role', 'custom:'.$id);
+                        foreach (Tenant::table($request, $kind)->whereIn('status', ['draft', 'pending'])->whereNotNull('approval_snapshot')->get(['approval_snapshot']) as $document) {
+                            $used = $used || collect(json_decode($document->approval_snapshot, true)['steps'])->contains('role', 'custom:'.$id);
+                        }
+                        abort_if($used, 422, 'Ce rôle intervient dans un circuit achats ou dépenses. Conservez son droit de validation.');
+                    }
                 }
                 Tenant::table($request, 'company_roles')->where('id', $id)->update(['name' => $data['name'], 'permissions' => json_encode($data['permissions']), 'updated_at' => now()]);
             } else {
@@ -121,27 +133,29 @@ class AccessController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function workflow(Request $request): JsonResponse
+    public function workflow(Request $request, string $kind = 'invoices'): JsonResponse
     {
+        abort_unless(in_array($kind, ['invoices', 'purchases', 'expenses']), 404);
         Tenant::authorize($request, 'workflows.manage');
         $data = $request->validate(['enabled' => 'required|boolean', 'threshold' => 'required|integer|min:0|max:2000000000000',
             'prevent_self_approval' => 'required|boolean', 'distinct_approvers' => 'required|boolean', 'steps' => 'required|array|min:1|max:5',
             'steps.*' => 'array:role,name', 'steps.*.role' => 'required|string|max:100', 'steps.*.name' => 'required|string|max:90']);
-        DB::transaction(function () use ($request, $data) {
+        DB::transaction(function () use ($request, $data, $kind) {
             $this->lockCompany($request);
             Tenant::authorize($request, 'workflows.manage');
             $roles = collect(Tenant::roleOptions(Tenant::company($request)->id))->keyBy('key');
             foreach ($data['steps'] as $step) {
                 $role = $roles->get($step['role']);
-                abort_unless($role && in_array('invoices.approve', $role['permissions'], true), 422, 'Chaque étape doit viser un rôle de votre entreprise disposant du droit de validation.');
+                abort_unless($role && in_array($kind.'.approve', $role['permissions'], true), 422, 'Chaque étape doit viser un rôle de votre entreprise disposant du droit de validation.');
             }
             $company = Tenant::company($request)->id;
-            $row = DB::table('invoice_workflows')->where('company_id', $company)->first();
+            $table = $kind === 'invoices' ? 'invoice_workflows' : 'document_workflows';
+            $row = DB::table($table)->where('company_id', $company)->when($kind !== 'invoices', fn ($q) => $q->where('kind', $kind))->first();
             $values = [...$data, 'steps' => json_encode($data['steps']), 'updated_at' => now()];
             if ($row) {
-                DB::table('invoice_workflows')->where('id', $row->id)->update($values);
+                DB::table($table)->where('id', $row->id)->update($values);
             } else {
-                DB::table('invoice_workflows')->insert([...$values, 'company_id' => $company, 'created_at' => now()]);
+                DB::table($table)->insert([...$values, ...($kind === 'invoices' ? [] : ['kind' => $kind]), 'company_id' => $company, 'created_at' => now()]);
             }
             Tenant::audit($request, 'Circuit de validation modifié', 'companies', $company);
         });

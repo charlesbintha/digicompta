@@ -1,4 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { AuditPanel, Pagination } from "./Audit";
+import { AcceptInvitation } from "./Invitations";
+import { SecurityPanel, RecoveryForm } from "./Security";
+import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
     LayoutDashboard,
@@ -64,7 +67,7 @@ import {
 } from "./Modules";
 import {
     AccessPanel,
-    WorkflowEditor,
+    AllWorkflows,
     RejectInvoiceDialog,
     assignableRoles,
 } from "./AccessControls";
@@ -94,6 +97,7 @@ const secondaryNav = [
     ["team", "Équipe & accès", ShieldCheck],
     ["activity", "Journal d’activité", Activity],
     ["settings", "Paramètres", Settings],
+    ["security", "Sécurité du compte", ShieldCheck],
     ["workflows", "Validations", CheckCheck],
 ];
 const pagePermissions = {
@@ -171,6 +175,12 @@ function Empty({
     );
 }
 function Auth({ onLogin }) {
+    const [invitation, setInvitation] = useState(() =>
+        new URLSearchParams(window.location.hash.slice(1)).get("invitation"),
+    );
+    const [recover, setRecover] = useState(false),
+        [challenge, setChallenge] = useState(false),
+        [otp, setOtp] = useState("");
     const [register, setRegister] = useState(false),
         [form, setForm] = useState({
             name: "",
@@ -186,18 +196,38 @@ function Auth({ onLogin }) {
         setBusy(true);
         setError("");
         try {
-            onLogin(
-                await api(register ? "/register" : "/login", {
+            const result = await api(
+                challenge
+                    ? "/login/challenge"
+                    : register
+                      ? "/register"
+                      : "/login",
+                {
                     method: "POST",
-                    body: form,
-                }),
+                    body: challenge ? { code: otp } : form,
+                },
             );
+            if (result.two_factor_required) {
+                setChallenge(true);
+                setForm({ ...form, password: "" });
+            } else onLogin(result);
         } catch (e) {
             setError(e.message);
         } finally {
             setBusy(false);
         }
     }
+    if (invitation)
+        return (
+            <AcceptInvitation
+                token={invitation}
+                onLogin={onLogin}
+                onBack={() => {
+                    history.replaceState(null, "", location.pathname);
+                    setInvitation(null);
+                }}
+            />
+        );
     return (
         <div className="auth-page">
             <section className="auth-story">
@@ -234,110 +264,164 @@ function Auth({ onLogin }) {
             <section className="auth-form-section">
                 <div className="auth-form">
                     <span className="eyebrow">BIENVENUE SUR DIGI-COMPTA</span>
-                    <h2>
-                        {register
-                            ? "Créons votre espace."
-                            : "Heureux de vous retrouver."}
-                    </h2>
-                    <p>
-                        {register
-                            ? "Votre entreprise mérite une gestion plus simple."
-                            : "Connectez-vous pour retrouver votre entreprise."}
-                    </p>
-                    <form onSubmit={submit}>
-                        {register && (
-                            <>
-                                <Field
-                                    label="Votre nom"
-                                    required
-                                    value={form.name}
-                                    onChange={(e) =>
-                                        setForm({
-                                            ...form,
-                                            name: e.target.value,
-                                        })
-                                    }
-                                />
-                                <Field
-                                    label="Nom de l’entreprise"
-                                    required
-                                    value={form.company}
-                                    onChange={(e) =>
-                                        setForm({
-                                            ...form,
-                                            company: e.target.value,
-                                        })
-                                    }
-                                />
-                            </>
-                        )}
-                        <Field
-                            label="Adresse email"
-                            type="email"
-                            autoComplete="username"
-                            required
-                            value={form.email}
-                            onChange={(e) =>
-                                setForm({ ...form, email: e.target.value })
-                            }
-                        />
-                        <Field
-                            label="Mot de passe"
-                            type="password"
-                            autoComplete={
-                                register ? "new-password" : "current-password"
-                            }
-                            minLength={register ? 12 : undefined}
-                            required
-                            value={form.password}
-                            onChange={(e) =>
-                                setForm({ ...form, password: e.target.value })
-                            }
-                        />
-                        {register && (
-                            <Field
-                                label="Confirmer le mot de passe"
-                                type="password"
-                                autoComplete="new-password"
-                                required
-                                value={form.password_confirmation}
-                                onChange={(e) =>
-                                    setForm({
-                                        ...form,
-                                        password_confirmation: e.target.value,
-                                    })
-                                }
-                            />
-                        )}{" "}
-                        {error && (
-                            <p className="error-box" role="alert">
-                                {error}
+                    {recover ? (
+                        <RecoveryForm onBack={() => setRecover(false)} />
+                    ) : (
+                        <>
+                            <h2>
+                                {register
+                                    ? "Créons votre espace."
+                                    : "Heureux de vous retrouver."}
+                            </h2>
+                            <p>
+                                {register
+                                    ? "Votre entreprise mérite une gestion plus simple."
+                                    : "Connectez-vous pour retrouver votre entreprise."}
                             </p>
-                        )}
-                        <button
-                            className="button primary auth-submit"
-                            disabled={busy}
-                        >
-                            {busy ? (
-                                <LoaderCircle className="spin" size={18} />
-                            ) : (
-                                <ArrowRight size={18} />
-                            )}{" "}
-                            {register ? "Créer mon entreprise" : "Se connecter"}
-                        </button>
-                    </form>
-                    <p className="auth-switch">
-                        {register ? "Déjà un compte ?" : "Vous démarrez ?"}{" "}
-                        <button
-                            className="text-button"
-                            onClick={() => {
-                                setRegister(!register);
-                                setError("");
-                            }}
-                        >
-                            {register ? "Se connecter" : "Créer mon entreprise"}
-                        </button>
-                    </p>
+                            <form onSubmit={submit}>
+                                {register && (
+                                    <>
+                                        <Field
+                                            label="Votre nom"
+                                            required
+                                            value={form.name}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    name: e.target.value,
+                                                })
+                                            }
+                                        />
+                                        <Field
+                                            label="Nom de l’entreprise"
+                                            required
+                                            value={form.company}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    company: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </>
+                                )}
+                                {challenge ? (
+                                    <Field
+                                        label="Code d’authentification"
+                                        value={otp}
+                                        onChange={(e) => setOtp(e.target.value)}
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
+                                        maxLength={6}
+                                        required
+                                    />
+                                ) : (
+                                    <>
+                                        <Field
+                                            label="Adresse email"
+                                            type="email"
+                                            autoComplete="username"
+                                            required
+                                            value={form.email}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    email: e.target.value,
+                                                })
+                                            }
+                                        />
+                                        <Field
+                                            label="Mot de passe"
+                                            type="password"
+                                            autoComplete={
+                                                register
+                                                    ? "new-password"
+                                                    : "current-password"
+                                            }
+                                            minLength={
+                                                register ? 12 : undefined
+                                            }
+                                            required
+                                            value={form.password}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    password: e.target.value,
+                                                })
+                                            }
+                                        />
+                                        {register && (
+                                            <Field
+                                                label="Confirmer le mot de passe"
+                                                type="password"
+                                                autoComplete="new-password"
+                                                required
+                                                value={
+                                                    form.password_confirmation
+                                                }
+                                                onChange={(e) =>
+                                                    setForm({
+                                                        ...form,
+                                                        password_confirmation:
+                                                            e.target.value,
+                                                    })
+                                                }
+                                            />
+                                        )}
+                                    </>
+                                )}{" "}
+                                {error && (
+                                    <p className="error-box" role="alert">
+                                        {error}
+                                    </p>
+                                )}
+                                <button
+                                    className="button primary auth-submit"
+                                    disabled={busy}
+                                >
+                                    {busy ? (
+                                        <LoaderCircle
+                                            className="spin"
+                                            size={18}
+                                        />
+                                    ) : (
+                                        <ArrowRight size={18} />
+                                    )}{" "}
+                                    {register
+                                        ? "Créer mon entreprise"
+                                        : "Se connecter"}
+                                </button>
+                            </form>
+                            <p className="auth-switch">
+                                {register
+                                    ? "Déjà un compte ?"
+                                    : "Vous démarrez ?"}{" "}
+                                <button
+                                    className="text-button"
+                                    onClick={() => {
+                                        setRegister(!register);
+                                        setChallenge(false);
+                                        setOtp("");
+                                        setError("");
+                                    }}
+                                >
+                                    {register
+                                        ? "Se connecter"
+                                        : "Créer mon entreprise"}
+                                </button>
+                            </p>
+                            <button
+                                className="text-button"
+                                onClick={() => {
+                                    setRecover(true);
+                                    setChallenge(false);
+                                    setError("");
+                                }}
+                            >
+                                Accès perdu ? Utiliser ma clé de secours
+                            </button>
+                        </>
+                    )}
                     <p className="auth-country">
                         Sénégal <span>•</span> XOF / FCFA <span>•</span>{" "}
                         Français
@@ -526,71 +610,19 @@ function InvoiceTable({
 }
 function Dashboard({ data, session, open, navigate, can }) {
     const [period, setPeriod] = useState("month");
-    const current = today().slice(0, 7);
-    const inPeriod = (d) => period === "all" || String(d).startsWith(current);
-    const revenue = data.invoices
-        .filter(
-            (i) =>
-                ["issued", "paid"].includes(i.status) && inPeriod(i.issue_date),
-        )
-        .reduce((s, i) => s + Number(i.total) - Number(i.credited || 0), 0);
-    const received = data.payments
-        .filter((p) => inPeriod(p.paid_at))
-        .reduce((s, p) => s + Number(p.amount), 0);
-    const spent = [
-        ...data.expenses.filter((p) => p.status === "approved"),
-        ...(data.refunds || []).map((p) => ({ ...p, status: "approved" })),
-        ...(data.purchase_payments || []).map((p) => ({
-            ...p,
-            status: "approved",
-        })),
-    ]
-        .filter((p) => p.status === "approved" && inPeriod(p.paid_at))
-        .reduce((s, p) => s + Number(p.amount), 0);
-    const unpaid = data.invoices
-        .filter((i) => i.status === "issued")
-        .reduce(
-            (s, i) =>
-                s +
-                Math.max(
-                    0,
-                    Number(i.total) -
-                        Number(i.paid) -
-                        Number(i.credited || 0) +
-                        Number(i.refunded || 0),
-                ),
-            0,
-        );
-    const pending = data.invoices.filter((i) => i.status === "pending");
-    const overdue = data.invoices.filter((i) => status(i) === "overdue");
-    const months = Array.from({ length: 6 }, (_, i) => {
-        const d = new Date(`${today()}T12:00:00Z`);
-        d.setUTCDate(1);
-        d.setUTCMonth(d.getUTCMonth() - 5 + i);
-        const key = d.toISOString().slice(0, 7);
-        return {
-            key,
-            label: d.toLocaleDateString("fr-SN", { month: "short" }),
-            received: data.payments
-                .filter((p) => p.paid_at.startsWith(key))
-                .reduce((s, p) => s + Number(p.amount), 0),
-            spent: [
-                ...data.expenses.filter((p) => p.status === "approved"),
-                ...(data.refunds || []).map((p) => ({
-                    ...p,
-                    status: "approved",
-                })),
-                ...(data.purchase_payments || []).map((p) => ({
-                    ...p,
-                    status: "approved",
-                })),
-            ]
-                .filter(
-                    (p) => p.status === "approved" && p.paid_at.startsWith(key),
-                )
-                .reduce((s, p) => s + Number(p.amount), 0),
-        };
-    });
+    const summary = data.dashboard;
+    const revenue = summary?.periods[period].revenue || 0;
+    const received = summary?.periods[period].received || 0;
+    const spent = summary?.periods[period].spent || 0;
+    const unpaid = summary?.unpaid || 0;
+    const pending = { length: summary?.pending || 0 };
+    const overdue = { length: summary?.overdue || 0 };
+    const months = (summary?.months || []).map((m) => ({
+        ...m,
+        label: new Date(`${m.key}-01T12:00:00Z`).toLocaleDateString("fr-SN", {
+            month: "short",
+        }),
+    }));
     const max = Math.max(...months.flatMap((m) => [m.received, m.spent]), 1);
     const metrics = [
         [
@@ -791,6 +823,9 @@ function Dashboard({ data, session, open, navigate, can }) {
     );
 }
 function App() {
+    const [listPage, setListPage] = useState(1),
+        [listBusy, setListBusy] = useState(false);
+    const refreshId = useRef(0);
     const [session, setSession] = useState(null),
         [loading, setLoading] = useState(true),
         [data, setData] = useState(emptyData),
@@ -815,6 +850,21 @@ function App() {
         const change = () => setSmallScreen(media.matches);
         media.addEventListener("change", change);
         return () => media.removeEventListener("change", change);
+    }, []);
+    useEffect(() => {
+        const expire = () => {
+            refreshId.current++;
+            setSession(null);
+            setData(emptyData);
+            setAccess(emptyAccess);
+            setModal(null);
+            setPage("dashboard");
+            setError(
+                "Votre session a expiré ou a été révoquée. Reconnectez-vous.",
+            );
+        };
+        window.addEventListener("digi:session-expired", expire);
+        return () => window.removeEventListener("digi:session-expired", expire);
     }, []);
     const expired =
         session &&
@@ -851,8 +901,16 @@ function App() {
             .finally(() => setLoading(false));
     }, []);
     useEffect(() => {
-        if (session) refresh().catch((e) => setError(e.message));
-    }, [session?.user.id]);
+        if (!session) return;
+        const timer = setTimeout(
+            () => refresh().catch((e) => setError(e.message)),
+            200,
+        );
+        return () => {
+            clearTimeout(timer);
+            refreshId.current++;
+        };
+    }, [session?.user.id, page, search, filter, listPage]);
     useEffect(() => {
         if (
             session &&
@@ -878,8 +936,41 @@ function App() {
             setPage("subscription");
             return;
         }
-        const result = await api("/business");
-        setData(result);
+        const id = ++refreshId.current;
+        setListBusy(true);
+        const scope = [
+            "dashboard",
+            "invoices",
+            "clients",
+            "suppliers",
+            "products",
+            "expenses",
+            "security",
+            "activity",
+        ].includes(page)
+            ? page
+            : "";
+        const params = new URLSearchParams({
+            scope,
+            q: search,
+            status: filter,
+            page: listPage,
+            per_page: 25,
+        });
+        let result, dashboard;
+        try {
+            [result, dashboard] = await Promise.all([
+                api(`/business?${params}`),
+                page === "dashboard" &&
+                current?.permissions.includes("dashboard.read")
+                    ? api("/dashboard")
+                    : Promise.resolve(null),
+            ]);
+        } finally {
+            if (id === refreshId.current) setListBusy(false);
+        }
+        if (id !== refreshId.current) return;
+        setData({ ...result, dashboard });
         if (
             current?.permissions.some((p) =>
                 ["team.read", "workflows.manage"].includes(p),
@@ -890,6 +981,7 @@ function App() {
     }
     function navigate(next, selected = "all") {
         setPage(next);
+        setListPage(1);
         setFilter(selected);
         setSearch("");
         setMobile(false);
@@ -1052,6 +1144,10 @@ function App() {
             "Un historique des actions effectuées dans votre entreprise.",
         ],
         settings: ["Paramètres", "Un espace à l’image de votre entreprise."],
+        security: [
+            "Sécurité du compte",
+            "Protégez vos accès et gérez vos appareils.",
+        ],
         roadmap: [
             "Les prochaines étapes",
             "Les modules qui viendront compléter votre gestion.",
@@ -1070,6 +1166,7 @@ function App() {
         team: ["member", "Ajouter un membre", "team.write"],
     };
     const match = (text) =>
+        data.pagination ||
         String(text).toLowerCase().includes(search.toLowerCase());
     const contacts = data.contacts.filter(
         (c) =>
@@ -1079,7 +1176,7 @@ function App() {
     const invoices = data.invoices.filter(
         (i) =>
             !i.archived &&
-            (filter === "all" || status(i) === filter) &&
+            (data.pagination || filter === "all" || status(i) === filter) &&
             match(`${i.number || ""} ${i.customer_snapshot.name}`),
     );
     return (
@@ -1110,7 +1207,10 @@ function App() {
                 <span className="nav-label">VOTRE ACTIVITÉ</span>
                 <nav>
                     {nav
-                        .filter(([id]) => can(pagePermissions[id]))
+                        .filter(
+                            ([id]) =>
+                                id === "security" || can(pagePermissions[id]),
+                        )
                         .map(([id, label, Icon]) => (
                             <button
                                 key={id}
@@ -1138,7 +1238,10 @@ function App() {
                 <span className="nav-label management-label">VOTRE ESPACE</span>
                 <nav>
                     {secondaryNav
-                        .filter(([id]) => can(pagePermissions[id]))
+                        .filter(
+                            ([id]) =>
+                                id === "security" || can(pagePermissions[id]),
+                        )
                         .map(([id, label, Icon]) => (
                             <button
                                 key={id}
@@ -1327,9 +1430,10 @@ function App() {
                                                                 ? "selected"
                                                                 : ""
                                                         }
-                                                        onClick={() =>
+                                                        onClick={() => (
+                                                            setListPage(1),
                                                             setFilter(key)
-                                                        }
+                                                        )}
                                                     >
                                                         {label}
                                                     </button>
@@ -1350,9 +1454,10 @@ function App() {
                                                 aria-label="Rechercher"
                                                 placeholder="Rechercher…"
                                                 value={search}
-                                                onChange={(e) =>
+                                                onChange={(e) => (
+                                                    setListPage(1),
                                                     setSearch(e.target.value)
-                                                }
+                                                )}
                                             />
                                         </label>
                                     </div>
@@ -1606,6 +1711,19 @@ function App() {
                                         ))}
                                 </section>
                             )}
+                            {[
+                                "invoices",
+                                "clients",
+                                "suppliers",
+                                "products",
+                                "expenses",
+                            ].includes(page) && (
+                                <Pagination
+                                    data={data.pagination}
+                                    onPage={setListPage}
+                                    disabled={listBusy}
+                                />
+                            )}
                             {page === "team" && (
                                 <AccessPanel
                                     access={access}
@@ -1616,7 +1734,7 @@ function App() {
                                 />
                             )}
                             {page === "workflows" && access.workflow && (
-                                <WorkflowEditor
+                                <AllWorkflows
                                     key={JSON.stringify(access.workflow)}
                                     access={access}
                                     save={saved}
@@ -1630,39 +1748,8 @@ function App() {
                                     />
                                 </section>
                             )}
-                            {page === "activity" && (
-                                <section className="panel">
-                                    {data.audit.length ? (
-                                        <div className="activity-list">
-                                            {data.audit.map((a) => (
-                                                <div
-                                                    className="activity-row"
-                                                    key={a.id}
-                                                >
-                                                    <div className="activity-icon">
-                                                        <Activity size={18} />
-                                                    </div>
-                                                    <div>
-                                                        <strong>
-                                                            {a.action}
-                                                        </strong>
-                                                        <p>
-                                                            {a.actor} ·{" "}
-                                                            {a.entity_type} #
-                                                            {a.entity_id}
-                                                        </p>
-                                                    </div>
-                                                    <time>
-                                                        {date(a.created_at)}
-                                                    </time>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <Empty description="Les actions de votre équipe seront affichées ici." />
-                                    )}
-                                </section>
-                            )}
+                            {page === "activity" && <AuditPanel />}
+                            {page === "security" && <SecurityPanel />}
                             {page === "settings" && (
                                 <div className="settings-grid">
                                     <section className="panel settings-card">
@@ -1762,7 +1849,7 @@ function App() {
                                             <Send />
                                         </div>
                                         <h2>Email & notifications</h2>
-                                        <span className="tag">Disponible</span>
+                                        <span className="tag">En attente</span>
                                         <p>
                                             SMTP propre à votre entreprise,
                                             relances par email et notifications

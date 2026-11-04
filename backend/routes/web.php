@@ -2,14 +2,20 @@
 
 use App\Http\Controllers\AccessController;
 use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CommerceController;
 use App\Http\Controllers\CommunicationController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentPdfController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PlatformController;
+use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\TreasuryController;
 use App\Http\Controllers\WaveController;
+use App\Http\Middleware\VerifySessionVersion;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -20,7 +26,17 @@ Route::prefix('api/v1')->group(function () {
     Route::get('/csrf', fn () => response()->json(['token' => csrf_token()]));
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-    Route::middleware('auth')->group(function () {
+    Route::post('/login/challenge', [AuthController::class, 'challenge'])->middleware('throttle:5,1');
+    Route::post('/invitations/accept', [InvitationController::class, 'accept'])->middleware('throttle:5,1');
+    Route::post('/account/recover', [SecurityController::class, 'recover'])->middleware('throttle:5,1');
+    Route::middleware(['auth', VerifySessionVersion::class])->group(function () {
+        Route::get('/invitations', [InvitationController::class, 'index']);
+        Route::post('/invitations', [InvitationController::class, 'create'])->middleware('throttle:10,1');
+        Route::delete('/invitations/{id}', [InvitationController::class, 'revoke']);
+        Route::get('/security', [SecurityController::class, 'index']);
+        Route::post('/security/two-factor/setup', [SecurityController::class, 'setup'])->middleware('throttle:5,1');
+        Route::post('/security/two-factor/enable', [SecurityController::class, 'enable'])->middleware('throttle:5,1');
+        Route::post('/security/{action}', [SecurityController::class, 'update'])->middleware('throttle:5,1');
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/refunds', [TreasuryController::class, 'refunds']);
@@ -32,6 +48,9 @@ Route::prefix('api/v1')->group(function () {
         Route::put('/banking/{id}/lines/{line}', [TreasuryController::class, 'matchLine']);
         Route::post('/banking/{id}/cancel', [TreasuryController::class, 'cancelStatement']);
         Route::post('/banking/{id}/reconcile', [TreasuryController::class, 'reconcile']);
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::get('/audit', [AuditController::class, 'index']);
+        Route::get('/documents/{kind}/{id}/pdf', [DocumentPdfController::class, 'download'])->whereIn('kind', ['invoices', 'quotes'])->middleware('throttle:30,1');
         Route::get('/business', [BusinessController::class, 'index']);
         Route::get('/accounting', [AccountingController::class, 'index']);
         Route::post('/accounting/accounts', [AccountingController::class, 'account']);
@@ -89,6 +108,7 @@ Route::prefix('api/v1')->group(function () {
         Route::get('/access', [AccessController::class, 'index']);
         Route::post('/roles', [AccessController::class, 'saveRole']);
         Route::put('/roles/{id}', [AccessController::class, 'saveRole']);
+        Route::put('/document-workflows/{kind}', [AccessController::class, 'workflow'])->whereIn('kind', ['purchases', 'expenses']);
         Route::put('/invoice-workflow', [AccessController::class, 'workflow']);
         Route::get('/admin/companies', [BusinessController::class, 'admin']);
         Route::put('/admin/companies/{id}', [BusinessController::class, 'subscription']);

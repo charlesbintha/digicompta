@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\DeliverMessage;
 use App\Models\User;
 use App\Support\Communications;
+use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -157,7 +158,7 @@ class ModulesTest extends TestCase
         [$u,$c] = $this->workspace();
         $plan = DB::table('plans')->where('name', 'Business')->first();
         DB::table('plans')->where('id', $plan->id)->update(['monthly_price' => 10001, 'active' => true]);
-        $admin = User::factory()->create(['is_super_admin' => true]);
+        $admin = User::factory()->create(['is_super_admin' => true, 'two_factor_secret' => Crypt::encryptString(Totp::secret())]);
         $this->postJson('/api/v1/admin/promotions', [])->assertForbidden();
         $this->actingAs($admin)->postJson('/api/v1/admin/promotions', ['code' => 'TEST10', 'type' => 'percent', 'value' => 10, 'plan_id' => $plan->id, 'max_uses' => 1, 'active' => true])->assertOk();
         $this->actingAs($u);
@@ -186,7 +187,7 @@ class ModulesTest extends TestCase
         [$other,$otherCompany] = $this->workspace();
         $this->postJson("/api/v1/support/$id/replies", ['body' => 'Intrusion'])->assertNotFound();
         $this->getJson('/api/v1/support')->assertJsonCount(0, 'tickets');
-        $admin = User::factory()->create(['is_super_admin' => true]);
+        $admin = User::factory()->create(['is_super_admin' => true, 'two_factor_secret' => Crypt::encryptString(Totp::secret())]);
         $this->actingAs($admin)->postJson("/api/v1/admin/support/$id/replies", ['body' => 'Nous analysons votre signalement.'])->assertOk();
         $this->assertNotNull(DB::table('support_tickets')->find($id)->responded_at);
         $this->assertDatabaseHas('user_notifications', ['company_id' => $c, 'user_id' => $u->id]);

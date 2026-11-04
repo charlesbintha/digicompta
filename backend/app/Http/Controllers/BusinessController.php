@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DocumentWorkflow;
 use App\Support\Entitlements;
 use App\Support\InvoiceWorkflow;
 use App\Support\Ledger;
@@ -17,16 +18,49 @@ class BusinessController extends Controller
     {
         $permissions = Tenant::effectivePermissions($request);
         $can = fn (string $permission) => in_array($permission, $permissions, true);
-        $invoices = $can('invoices.read') ? Tenant::table($request, 'invoices')->orderByDesc('id')->get() : collect();
-        $payments = ($can('payments.read') || $can('invoices.read')) ? Tenant::table($request, 'payments')->orderByDesc('paid_at')->get() : collect();
+        $queryData = $request->validate(['scope' => 'nullable|string|max:40', 'q' => 'nullable|string|max:120', 'status' => ['nullable', Rule::in(['all', 'draft', 'pending', 'issued', 'paid', 'overdue', 'partial'])], 'page' => 'nullable|integer|min:1', 'per_page' => 'nullable|integer|min:1|max:100']);
+        $scope = $queryData['scope'] ?? '';
+        $paged = in_array($scope, ['invoices', 'clients', 'suppliers', 'products', 'expenses']);
+        $pagination = null;
+        $invoiceQuery = Tenant::table($request, 'invoices')->orderByDesc('id');
+        if ($scope === 'invoices') {
+            $invoiceQuery->where('archived', false);
+            $filter = $queryData['status'] ?? 'all';
+            if ($filter === 'overdue') {
+                $invoiceQuery->where('status', 'issued')->where('due_date', '<', today()->toDateString());
+            } elseif ($filter === 'partial') {
+                $invoiceQuery->where('status', 'issued')->where('due_date', '>=', today()->toDateString())->whereExists(fn ($q) => $q->selectRaw('1')->from('payments')->whereColumn('payments.invoice_id', 'invoices.id'));
+            } elseif ($filter === 'issued') {
+                $invoiceQuery->where('status', 'issued')->where('due_date', '>=', today()->toDateString())->whereNotExists(fn ($q) => $q->selectRaw('1')->from('payments')->whereColumn('payments.invoice_id', 'invoices.id'));
+            } elseif ($filter !== 'all') {
+                $invoiceQuery->where('status', $filter);
+            }
+            if (! empty($queryData['q'])) {
+                $term = '%'.$queryData['q'].'%';
+                $cast = DB::connection()->getDriverName() === 'mysql' ? 'CHAR' : 'TEXT';
+                $invoiceQuery->where(fn ($q) => $q->where('number', 'like', $term)->orWhereRaw("CAST(customer_snapshot AS $cast) LIKE ?", [$term]));
+            }
+        }
+        if (! $can('invoices.read') || ($paged && $scope !== 'invoices') || in_array($scope, ['security', 'activity'])) {
+            $invoices = collect();
+        } elseif ($scope === 'invoices') {
+            $page = $invoiceQuery->paginate($queryData['per_page'] ?? 25);
+            $pagination = ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()];
+            $invoices = collect($page->items());
+        } else {
+            $invoices = $scope === 'dashboard' ? $invoiceQuery->where('archived', false)->limit(5)->get() : $invoiceQuery->get();
+        }
+        $payments = ($can('payments.read') || $can('invoices.read')) ? Tenant::table($request, 'payments')->when($scope !== '', fn ($q) => $q->whereIn('invoice_id', $invoices->pluck('id')))->orderByDesc('paid_at')->get() : collect();
+        $refundTotals = Tenant::table($request, 'refunds')->whereIn('invoice_id', $invoices->pluck('id'))->selectRaw('invoice_id, SUM(amount) as total')->groupBy('invoice_id')->pluck('total', 'invoice_id');
+        $paidTotals = $payments->groupBy('invoice_id')->map(fn ($rows) => $rows->sum('amount'));
         $items = DB::table('invoice_items')->whereIn('invoice_id', $invoices->pluck('id'))->get()->groupBy('invoice_id');
         $decisions = Tenant::table($request, 'invoice_approvals')->whereIn('invoice_id', $invoices->pluck('id'))
             ->join('users', 'users.id', '=', 'invoice_approvals.user_id')->select('invoice_approvals.*', 'users.name as actor')->orderBy('invoice_approvals.id')->get()->groupBy('invoice_id');
         foreach ($invoices as $invoice) {
             $invoice->customer_snapshot = json_decode($invoice->customer_snapshot);
             $invoice->seller_snapshot = json_decode($invoice->seller_snapshot);
-            $invoice->paid = (int) $payments->where('invoice_id', $invoice->id)->sum('amount');
-            $invoice->refunded = (int) Tenant::table($request, 'refunds')->where('invoice_id', $invoice->id)->sum('amount');
+            $invoice->paid = (int) ($paidTotals[$invoice->id] ?? 0);
+            $invoice->refunded = (int) ($refundTotals[$invoice->id] ?? 0);
             $invoice->refund_due = max(0, $invoice->paid - $invoice->refunded - ($invoice->total - $invoice->credited));
             $invoice->items = $items->get($invoice->id, collect());
             $invoice->approvals = $decisions->get($invoice->id, collect());
@@ -40,13 +74,51 @@ class BusinessController extends Controller
             $invoice->approval_snapshot = $invoice->approval_snapshot ? json_decode($invoice->approval_snapshot) : null;
         }
 
+        $records = function (string $table, string $permission) use ($request, $can, $scope, $queryData, &$pagination) {
+            if (! $can($permission)) {
+                return [];
+            }
+            $query = Tenant::table($request, $table);
+            $isPage = ($table === 'contacts' && in_array($scope, ['clients', 'suppliers'])) || $scope === $table;
+            if ($isPage) {
+                if ($table === 'contacts') {
+                    $query->where('type', $scope === 'clients' ? 'client' : 'supplier');
+                }
+                if (! empty($queryData['q'])) {
+                    $columns = match ($table) {
+                        'contacts' => ['name', 'email', 'phone'], 'products' => ['name', 'sku'], default => ['description', 'category']
+                    };
+                    $query->where(function ($q) use ($columns, $queryData) {
+                        foreach ($columns as $column) {
+                            $q->orWhere($column, 'like', '%'.$queryData['q'].'%');
+                        }
+                    });
+                }
+                $page = $query->orderByDesc('id')->paginate($queryData['per_page'] ?? 25);
+                $pagination = ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()];
+
+                return $page->items();
+            }
+            if ($table === 'expenses' && $scope !== '') {
+                return [];
+            }
+
+            return $query->orderByDesc('id')->get();
+        };
+        $contacts = $records('contacts', 'contacts.read');
+        $products = $records('products', 'products.read');
+        $expenses = $records('expenses', 'expenses.read');
+        foreach ($expenses as $expense) {
+            DocumentWorkflow::present($request, 'expenses', $expense);
+        }
+
         return response()->json([
-            'contacts' => $can('contacts.read') ? Tenant::table($request, 'contacts')->orderBy('name')->get() : [],
-            'products' => $can('products.read') ? Tenant::table($request, 'products')->orderBy('name')->get() : [],
+            'contacts' => $contacts,
+            'products' => $products, 'pagination' => $pagination,
             'invoices' => $invoices, 'payments' => $can('payments.read') ? $payments : [],
-            'refunds' => $can('payments.read') ? Tenant::table($request, 'refunds')->get() : [],
-            'purchase_payments' => $can('purchases.read') ? Tenant::table($request, 'purchase_payments')->get() : [],
-            'expenses' => $can('expenses.read') ? Tenant::table($request, 'expenses')->orderByDesc('paid_at')->get() : [],
+            'refunds' => $scope === '' && $can('payments.read') ? Tenant::table($request, 'refunds')->get() : [],
+            'purchase_payments' => $scope === '' && $can('purchases.read') ? Tenant::table($request, 'purchase_payments')->get() : [],
+            'expenses' => $expenses,
             'audit' => $can('audit.read') ? Tenant::table($request, 'audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.user_id')->select('audit_logs.*', 'users.name as actor')->orderByDesc('audit_logs.id')->limit(50)->get() : [],
             'team' => $can('team.read') ? Tenant::table($request, 'memberships')->join('users', 'users.id', '=', 'memberships.user_id')->select('memberships.id', 'memberships.user_id', 'memberships.role', 'memberships.is_active', 'users.name', 'users.email')->get() : [],
         ]);
@@ -87,6 +159,7 @@ class BusinessController extends Controller
                 $company = Tenant::company($request);
                 abort_if($company->closed_through && $data['paid_at'] <= $company->closed_through, 422, 'Cette période comptable est clôturée.');
                 $data['account_code'] = Ledger::mapping($company->id)['expense'];
+                $data['approval_snapshot'] = DocumentWorkflow::forCreation($request, 'expenses', $data['amount']);
             }
             $id = DB::table($table)->insertGetId([...$data, 'company_id' => Tenant::company($request)->id, 'created_at' => now(), 'updated_at' => now()]);
             Tenant::audit($request, 'Création', $table, $id);

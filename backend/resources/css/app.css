@@ -2627,3 +2627,26 @@ td strong {
     color: #475569;
     border-color: #e2e8f0;
 }
+
+.security-secret {
+    font-family: monospace;
+    overflow-wrap: anywhere;
+    padding: 14px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    user-select: all;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px;
+}
+.pagination > span {
+    margin-right: auto;
+    color: var(--muted);
+    font-size: 12px;
+}

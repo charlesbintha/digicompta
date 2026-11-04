@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DocumentWorkflow;
 use App\Support\Entitlements;
 use App\Support\Inventory;
 use App\Support\Ledger;
@@ -25,6 +26,7 @@ class CommerceController extends Controller
         $purchases = $can('purchases.read') ? Tenant::table($r, 'purchases')->orderByDesc('id')->get() : collect();
         $payments = Tenant::table($r, 'purchase_payments')->whereIn('purchase_id', $purchases->pluck('id'))->get();
         foreach ($purchases as $p) {
+            DocumentWorkflow::present($r, 'purchases', $p);
             $p->paid = (int) $payments->where('purchase_id', $p->id)->sum('amount');
         }
         $movements = $can('stock.read') ? Tenant::table($r, 'stock_movements')->orderByDesc('id')->get() : collect();
@@ -122,7 +124,7 @@ class CommerceController extends Controller
             $company = Tenant::company($r);
             abort_if($company->closed_through && $d['issue_date'] <= $company->closed_through, 422, 'Cette période comptable est clôturée.');
             abort_if(Tenant::table($r, 'purchases')->where('supplier_id', $d['supplier_id'])->where('reference', $d['reference'])->exists(), 422, 'Cette facture fournisseur est déjà enregistrée.');
-            $id = DB::table('purchases')->insertGetId([...$d, 'total' => $d['subtotal'] + $d['tax_amount'], 'company_id' => Tenant::company($r)->id, 'created_by' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+            $id = DB::table('purchases')->insertGetId([...$d, 'total' => $d['subtotal'] + $d['tax_amount'], 'approval_snapshot' => DocumentWorkflow::forCreation($r, 'purchases', $d['subtotal'] + $d['tax_amount']), 'company_id' => Tenant::company($r)->id, 'created_by' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
             Tenant::audit($r, 'Achat créé', 'purchases', $id);
 
             return $id;
@@ -139,6 +141,9 @@ class CommerceController extends Controller
             $p = Tenant::table($r, 'purchases')->where('id', $id)->lockForUpdate()->first();
             abort_unless($p, 404);
             abort_unless($p->status === 'draft', 422, 'Cet achat est déjà validé.');
+            if (! DocumentWorkflow::decide($r, 'purchases', $p)) {
+                return;
+            }
             $m = Ledger::mapping($p->company_id);
             Ledger::post($p->company_id, $r->user()->id, 'purchase:'.$id, $p->issue_date, 'Achat '.$p->reference, [Ledger::line($p->account_code, $p->subtotal), Ledger::line($m['tax_deductible'], $p->tax_amount), Ledger::line($m['supplier'], 0, $p->total)], 'AC');
             if ($p->product_id) {
@@ -233,6 +238,9 @@ class CommerceController extends Controller
             $e = Tenant::table($r, 'expenses')->where('id', $id)->lockForUpdate()->first();
             abort_unless($e, 404);
             abort_unless($e->status === 'pending', 422, 'Cette dépense a déjà été traitée.');
+            if (! DocumentWorkflow::decide($r, 'expenses', $e, $d['action'])) {
+                return;
+            }
             if ($d['action'] === 'approve') {
                 Ledger::expense($e, $r->user()->id);
             }Tenant::table($r, 'expenses')->where('id', $id)->update(['status' => $d['action'] === 'approve' ? 'approved' : 'rejected', 'updated_at' => now()]);

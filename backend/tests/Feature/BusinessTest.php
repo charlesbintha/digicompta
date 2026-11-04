@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -106,7 +108,7 @@ class BusinessTest extends TestCase
     {
         [$user,$company] = $this->workspace();
         [$admin,$adminCompany] = $this->workspace();
-        $admin->forceFill(['is_super_admin' => true])->save();
+        $admin->forceFill(['is_super_admin' => true, 'two_factor_secret' => Crypt::encryptString(Totp::secret())])->save();
         $this->signIn($admin, $adminCompany);
         $this->putJson("/api/v1/admin/companies/$company", ['plan' => 'Business', 'subscription_status' => 'suspended'])->assertOk();
         $this->assertDatabaseHas('audit_logs', ['company_id' => $company, 'user_id' => $admin->id, 'action' => 'Abonnement modifié par la plateforme']);

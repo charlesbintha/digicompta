@@ -795,9 +795,9 @@ export function InvoiceDetail({ invoice, close }) {
                 </button>
                 <button
                     className="button primary"
-                    onClick={() => window.print()}
+                    onClick={() => window.open(`/api/v1/documents/invoices/${invoice.id}/pdf`, "_blank", "noopener")}
                 >
-                    Imprimer / PDF
+                    Télécharger le PDF
                 </button>
             </div>
         </Modal>

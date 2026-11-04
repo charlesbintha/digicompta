@@ -1,3 +1,4 @@
+import { Invitations } from "./Invitations";
 import React, { useState } from "react";
 import {
     ShieldCheck,
@@ -151,6 +152,12 @@ export function AccessPanel({ access, team, session, can, save }) {
                             </tbody>
                         </table>
                     </div>
+                    {can("team.write") && (
+                        <Invitations
+                            roles={access.roles}
+                            permissions={session.permissions}
+                        />
+                    )}
                     <div className="access-note">
                         Une désactivation bloque immédiatement les prochaines
                         requêtes du collaborateur. Le compte et son historique
@@ -493,14 +500,14 @@ function MemberEditor({ member, access, session, close, save }) {
         </Modal>
     );
 }
-export function WorkflowEditor({ access, save }) {
+export function WorkflowEditor({ access, save, kind = "invoices" }) {
     const [form, setForm] = useState(access.workflow),
         [error, setError] = useState(""),
         [busy, setBusy] = useState(false);
     if (!form)
         return <div className="panel access-note">Chargement du circuit…</div>;
     const options = access.roles.filter((r) =>
-        r.permissions.includes("invoices.approve"),
+        r.permissions.includes(`${kind}.approve`),
     );
     const update = (key, value) => setForm((f) => ({ ...f, [key]: value }));
     const stepUpdate = (index, key, value) =>
@@ -527,7 +534,7 @@ export function WorkflowEditor({ access, save }) {
                     setBusy(true);
                     setError("");
                     try {
-                        await api("/invoice-workflow", {
+                        await api(kind === "invoices" ? "/invoice-workflow" : `/document-workflows/${kind}`, {
                             method: "PUT",
                             body: form,
                         });
@@ -545,7 +552,7 @@ export function WorkflowEditor({ access, save }) {
                     </div>
                     <h2>Votre circuit de validation</h2>
                     <p>
-                        Un contrôle progressif avant l’émission d’une facture.
+                        Un contrôle progressif avant la validation définitive du document.
                     </p>
                 </div>
                 <label className="check-field switch-row">
@@ -691,8 +698,7 @@ export function WorkflowEditor({ access, save }) {
                                 }
                             />
                             <span>
-                                Interdire au créateur de valider sa propre
-                                facture
+                                Interdire au créateur de valider son propre document
                             </span>
                         </label>
                         <label className="check-field">
@@ -753,20 +759,16 @@ export function WorkflowEditor({ access, save }) {
                     <li>
                         <strong>Émission</strong>
                         <p>
-                            La facture reçoit son numéro après la dernière
-                            validation.
+                            {kind === "invoices" ? "La facture reçoit son numéro après la dernière validation." : "La comptabilisation et la réception de stock attendent la dernière validation."}
                         </p>
                     </li>
                 </ol>
                 <div className="info-banner">
-                    Les factures déjà en attente conservent leur circuit. Un
-                    rejet motivé les renvoie en brouillon ; une nouvelle
-                    soumission démarre un nouveau cycle.
+                    {kind === "invoices" ? "Les factures déjà en attente conservent leur circuit. Un rejet motivé les renvoie en brouillon ; une nouvelle soumission démarre un nouveau cycle." : "Les achats et dépenses déjà enregistrés conservent leur circuit. Le nouveau réglage s’applique aux documents créés ensuite. Une dépense rejetée n’est pas comptabilisée."}
                 </div>
                 <p className="helper">
                     Assignez les rôles à des validateurs actifs avant la
-                    soumission. Si aucun circuit réalisable n’existe, la facture
-                    reste en brouillon.
+                    création ou soumission. Si aucun circuit réalisable n’existe, l’opération est bloquée.
                 </p>
             </aside>
         </div>
@@ -837,4 +839,10 @@ export function RejectInvoiceDialog({ invoice, close, save }) {
             </form>
         </Modal>
     );
+}
+
+export function AllWorkflows({access,save}) {
+    const [kind,setKind]=useState("invoices");
+    const workflow=kind==="invoices"?access.workflow:access.document_workflows?.[kind];
+    return <div className="module-stack"><div className="module-tabs">{[["invoices","Factures"],["purchases","Achats"],["expenses","Dépenses"]].map(([key,label])=><button key={key} className={kind===key?"active":""} onClick={()=>setKind(key)}>{label}</button>)}</div><WorkflowEditor key={kind+JSON.stringify(workflow)} kind={kind} access={{...access,workflow}} save={save}/></div>;
 }

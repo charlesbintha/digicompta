@@ -680,16 +680,17 @@ export function CommercePanel({ page, data: business, can, saved, company }) {
                                         </td>
                                         <td>
                                             <Tag value={p.status} />
+                                            {p.status === "draft" && p.approval_label && <small>{p.approval_label}</small>}
                                         </td>
                                         <td>
                                             <div className="module-actions">
                                                 {can("purchases.approve") &&
-                                                    p.status === "draft" &&
+                                                    p.status === "draft" && p.can_approve !== false &&
                                                     button(
                                                         "Valider",
                                                         () =>
                                                             run(
-                                                                `/purchases/${p.id}/approve`,
+                                                                `/purchases/${p.id}/approve`, {step:p.approval_step},
                                                             ),
                                                         m.busy,
                                                     )}
@@ -916,9 +917,9 @@ export function CommercePanel({ page, data: business, can, saved, company }) {
                     <div className="modal-footer no-print">
                         <button
                             className="button secondary"
-                            onClick={() => window.print()}
+                            onClick={() => detail.purchase ? window.print() : window.open(`/api/v1/documents/quotes/${detail.id}/pdf`, "_blank", "noopener")}
                         >
-                            Imprimer / PDF
+                            {detail.purchase ? "Imprimer" : "Télécharger le PDF"}
                         </button>
                     </div>
                 </Modal>
@@ -2773,6 +2774,7 @@ export function EditRecord({ record, kind, close, saved }) {
     );
 }
 export function ExpenseActions({ expense, can, saved }) {
+    const [comment, setComment] = useState("");
     const [error, setError] = useState(""),
         [busy, setBusy] = useState(false);
     async function decide(action) {
@@ -2780,7 +2782,7 @@ export function ExpenseActions({ expense, can, saved }) {
         try {
             await api(`/expenses/${expense.id}/decision`, {
                 method: "POST",
-                body: { action },
+                body: { action, step:expense.approval_step, comment },
             });
             await saved();
         } catch (e) {
@@ -2792,10 +2794,12 @@ export function ExpenseActions({ expense, can, saved }) {
     return (
         <>
             <Tag value={expense.status} />
-            {expense.status === "pending" && can("expenses.approve") && (
+            {expense.status === "pending" && expense.approval_label && <small>{expense.approval_label}</small>}
+            {expense.status === "pending" && expense.can_approve !== false && can("expenses.approve") && (
                 <div className="module-actions">
                     {button("Valider", () => decide("approve"), busy)}
-                    {button("Rejeter", () => decide("reject"), busy)}
+                    {expense.approval_snapshot && <input aria-label="Motif de rejet" placeholder="Motif du rejet" value={comment} onChange={e=>setComment(e.target.value)} maxLength={1000} />}
+                    {button("Rejeter", () => decide("reject"), busy || (expense.approval_snapshot && comment.trim().length<3))}
                 </div>
             )}
             {error && <small role="alert">{error}</small>}
