@@ -2,111 +2,131 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0b101b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ff" />
     <meta
       name="description"
-      content="DigiCSN réunit devis, factures, dépenses et comptabilité pour les entreprises au Sénégal. Gérez votre activité en FCFA, avec votre équipe."
+      content="DigiCSN, logiciel de facturation et de gestion en FCFA pour les entreprises au Sénégal. Créez vos devis, suivez vos règlements et gérez votre équipe."
     />
     <link rel="canonical" href="https://digicsn.com/" />
-    <title>
-      DigiCSN — Facturation et gestion pour les entreprises au Sénégal
-    </title>
     <link rel="icon" href="assets/icon.webp" type="image/webp" />
-    <link rel="stylesheet" href="style.css" />
-    <script type="module" src="experience.js"></script>
+    <link rel="stylesheet" href="style.css?v=banking-1" />
+    <script type="module" src="experience.js?v=banking-1"></script>
+    <title>DigiCSN — Facturation et gestion en FCFA</title>
   </head>
   <body>
     <a class="skip" href="#main">Aller au contenu</a>
-    <header class="nav shell">
-      <a class="brand" href="/" aria-label="DigiCSN, accueil"
-        ><img src="assets/logo.webp" width="154" height="36" alt="DigiCSN"
-      /></a>
-      <nav aria-label="Navigation principale">
-        <a href="#fonctionnalites">Fonctionnalités</a
-        ><a href="#equipe">Équipe</a><a href="#faq">FAQ</a>
-      </nav>
-      <a class="button outline" href="https://app.digicsn.com/"
-        >Se connecter <span aria-hidden="true">↗</span></a
-      >
+    <header class="site-header">
+      <div class="shell nav">
+        <a class="brand" href="/" aria-label="DigiCSN, accueil"
+          ><img src="assets/icon.webp" width="35" height="35" alt="" /><span
+            >DigiCSN</span
+          ></a
+        >
+        <nav aria-label="Navigation principale">
+          <a href="#produit">Le produit</a><a href="#facturation">Facturation</a
+          ><a href="#equipe">Équipe</a><a href="#faq">FAQ</a>
+        </nav>
+        <a class="button dark-button" href="https://app.digicsn.com/"
+          >Se connecter <span aria-hidden="true">↗</span></a
+        >
+      </div>
     </header>
     <main id="main">
-      <section class="hero shell">
+      <section
+        id="bk-hero"
+        class="shell hero custom-stage"
+        aria-labelledby="hero-title"
+      >
+        <svg
+          class="custom-flow"
+          viewBox="0 0 1200 640"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <path d="M-20 520C220 500 330 610 560 560S860 300 1220 330" />
+          <path d="M-20 580C260 560 420 660 640 600S940 420 1220 440" />
+          <circle class="flow-dot" r="3" />
+          <circle class="flow-dot flow-dot-second" r="3" />
+        </svg>
         <div class="hero-copy">
-          <p class="eyebrow">
-            <span></span> LA GESTION D’ENTREPRISE AU SÉNÉGAL
+          <p class="hero-chip">
+            <span aria-hidden="true"></span> Gestion d’entreprise au Sénégal
           </p>
-          <h1>
-            Du devis au<br />paiement,
-            <em
-              >tout<br class="desktop" />
-              est plus clair.</em
-            >
+          <h1 id="hero-title">
+            Facturez. Suivez.<br /><em>Gardez le cap.</em>
           </h1>
-          <p class="intro">
-            Créez vos factures en FCFA, suivez vos règlements et retrouvez votre
-            comptabilité au même endroit.
+          <p>
+            Du devis à la comptabilité, retrouvez vos factures, vos règlements
+            et vos dépenses en FCFA dans un seul espace.
           </p>
           <div class="actions">
             <a
-              class="button primary"
+              class="button white-button"
               href="https://app.digicsn.com/#inscription"
               >Créer mon espace <span aria-hidden="true">↗</span></a
-            ><a href="#fonctionnalites" class="button outline"
-              >Découvrir DigiCSN <span aria-hidden="true">↓</span></a
+            >
+            <a class="button glass-button" href="#produit"
+              >Voir le produit <span aria-hidden="true">↓</span></a
             >
           </div>
         </div>
         <div class="hero-visual">
-          <div class="hero-light" aria-hidden="true"></div>
-          <div class="demo">
-            <div class="demo-head">
-              <span><i></i> Vue d’ensemble</span><span>Exemple</span>
+          <div class="hero-frame" aria-hidden="true"></div>
+          <div
+            class="custom-hero-phone"
+            aria-label="Aperçu des factures de l’entité de démonstration"
+          >
+            <div class="phone-screen">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-brand">
+                <img
+                  src="assets/icon.webp"
+                  alt=""
+                  width="29"
+                  height="29"
+                /><span>DigiCSN<small>Entité Démo</small></span>
+              </div>
+              <p class="phone-label">Solde à encaisser</p>
+              <strong class="phone-total">1 379 160 <small>FCFA</small></strong>
+              <p class="phone-caption">2 factures émises dans l’espace démo</p>
+              <div class="phone-invoice">
+                <div>Facture démo<small>Émise</small></div>
+                <strong>1 202 160 F</strong>
+              </div>
+              <div class="phone-invoice">
+                <div>Facture démo<small>Émise</small></div>
+                <strong>177 000 F</strong>
+              </div>
+              <div class="phone-footer">
+                <span>Factures</span><span>Trésorerie</span>
+              </div>
             </div>
-            <p class="demo-label">Encaissements</p>
-            <strong>1 248 000 <small>FCFA</small></strong>
-            <div class="chart" aria-hidden="true">
-              <svg viewBox="0 0 380 100" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="area" x2="0" y2="1">
-                    <stop stop-color="#a692ff" stop-opacity=".23" />
-                    <stop offset="1" stop-color="#a692ff" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  fill="url(#area)"
-                  d="M0 83 C25 81 28 64 49 64 S77 69 96 67 S124 48 144 48 S174 56 192 53 S222 30 240 30 S269 40 288 37 S320 19 335 18 S363 12 380 8 V100 H0Z"
-                />
-                <path
-                  fill="none"
-                  stroke="#c6b8ff"
-                  stroke-width="3"
-                  d="M0 83 C25 81 28 64 49 64 S77 69 96 67 S124 48 144 48 S174 56 192 53 S222 30 240 30 S269 40 288 37 S320 19 335 18 S363 12 380 8"
-                />
-              </svg>
-            </div>
-            <div class="demo-row">
-              <div>FAC-2026-0042<small>Facture client</small></div>
-              <div>240 000 F <small class="paid">Payée</small></div>
-            </div>
-            <div class="demo-row">
-              <div>FAC-2026-0043<small>Facture client</small></div>
-              <div>125 000 F <small class="pending">En attente</small></div>
+          </div>
+          <div class="custom-toast">
+            <img src="assets/icon.webp" alt="" width="29" height="29" />
+            <div>
+              <strong>Factures en FCFA</strong
+              ><small>Données de l’entité démo</small>
             </div>
           </div>
         </div>
       </section>
-      <section class="signals shell" aria-label="Repères">
-        <span>◈ &nbsp; XOF / FCFA</span><span>◷ &nbsp; Suivi des échéances</span
-        ><span>◇ &nbsp; Accès par rôle</span
-        ><span>↓ &nbsp; PDF et exports CSV</span>
-      </section>
-      <section class="section shell product-section" id="apercu">
-        <div class="product-heading" data-reveal>
-          <p class="eyebrow"><span></span> APERÇU INTERACTIF</p>
-          <h2>Une journée dans DigiCSN.</h2>
-          <p>Choisissez une étape pour voir à quoi ressemble le parcours.</p>
-        </div>
+
+      <div class="shell proof" aria-label="Fonctionnalités de DigiCSN">
+        <span>Factures PDF</span><span>Suivi des règlements</span
+        ><span>Accès par rôle</span><span>Exports CSV</span>
+      </div>
+
+      <section id="produit" class="shell section">
+        <header class="section-intro" data-reveal>
+          <p class="eyebrow">APERÇU INTERACTIF</p>
+          <h2>Une facture, <em>trois étapes.</em></h2>
+          <p>
+            Explorez le parcours de facturation avec un document de l’entité
+            démo.
+          </p>
+        </header>
         <div class="product-stage" data-reveal>
           <div
             class="product-tabs"
@@ -154,91 +174,109 @@
             aria-labelledby="tab-invoice"
           >
             <div class="product-copy">
-              <h3 id="step-title">Créez votre facture en FCFA.</h3>
+              <h3 id="step-title">Préparez votre facture.</h3>
               <p id="step-text">
-                Sélectionnez votre client, ajoutez les prestations et vérifiez
-                le montant avant de soumettre la facture.
+                Choisissez votre client, ajoutez vos prestations et vérifiez le
+                total en FCFA.
               </p>
             </div>
             <div class="example-doc">
               <div class="example-top">
-                <span id="step-reference">FAC-2026-0043</span
-                ><span class="demo-tag">Exemple</span>
-              </div>
-              <div class="example-meta">
-                Atelier Kër
-                <span id="step-status" class="example-status draft"
-                  >Brouillon</span
-                >
+                <strong>Facture démo</strong
+                ><span class="status demo-tag">Simulation</span>
               </div>
               <div class="example-row">
-                <span>Prestation</span><strong>125 000 FCFA</strong>
+                <span>Montant TTC</span><strong>177 000 FCFA</strong>
               </div>
               <div class="example-row">
-                <span id="step-action">À soumettre pour validation</span
-                ><span aria-hidden="true">↗</span>
+                <span id="step-action">Prête à soumettre</span
+                ><span id="step-status" class="status draft">Brouillon</span>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <section id="fonctionnalites" class="section shell">
-        <p class="eyebrow"><span></span> FONCTIONNALITÉS</p>
-        <h2>Vos opérations, au même endroit.</h2>
-        <div class="grid">
-          <article data-reveal class="tile feature">
-            <div class="icon" aria-hidden="true">↗</div>
-            <h3>Facturez et suivez chaque règlement</h3>
-            <p>
-              Transformez un devis accepté en facture, téléchargez le PDF et
-              voyez ce que vos clients vous doivent.
-            </p>
-            <div class="mini">
-              <span>FAC-2026-0042</span><strong>240 000 F</strong
-              ><span class="paid">Payée</span>
+
+      <section
+        id="facturation"
+        class="shell section feature-grid"
+        aria-labelledby="billing-title"
+      >
+        <div class="feature-art" data-reveal>
+          <div class="feature-sheet">
+            <p class="eyebrow">ENTITÉ DÉMO</p>
+            <div class="example-top">
+              <strong>Facture</strong><span class="status pending">Émise</span>
             </div>
-          </article>
-          <article data-reveal class="tile">
-            <div class="icon" aria-hidden="true">↓</div>
+            <div class="example-row">
+              <span>Total TTC</span><strong>1 202 160 FCFA</strong>
+            </div>
+            <div class="example-row">
+              <span>Règlements enregistrés</span><strong>0 FCFA</strong>
+            </div>
+            <div class="example-row sheet-total">
+              <span>Reste à encaisser</span><strong>1 202 160 FCFA</strong>
+            </div>
+          </div>
+        </div>
+        <div class="feature-copy" data-reveal>
+          <p class="eyebrow">FACTURATION ET RÈGLEMENTS</p>
+          <h2>Du devis au <em>suivi du paiement.</em></h2>
+          <ul class="ticks">
+            <li>Transformez un devis accepté en facture.</li>
+            <li>Téléchargez vos devis et factures en PDF.</li>
+            <li>Enregistrez les paiements et consultez les échéances.</li>
+          </ul>
+          <a class="text-link" href="https://app.digicsn.com/"
+            >Ouvrir l’application <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+
+      <section class="shell section modules" aria-labelledby="modules-title">
+        <header class="section-intro" data-reveal>
+          <p class="eyebrow">GESTION D’ENTREPRISE</p>
+          <h2 id="modules-title">Retrouvez <em>toute votre activité.</em></h2>
+        </header>
+        <div class="tile-grid">
+          <article data-reveal>
+            <span class="tile-icon" aria-hidden="true">↙</span>
             <h3>Achats et dépenses</h3>
             <p>
-              Enregistrez les factures fournisseurs, les frais et les paiements
-              de votre entreprise.
+              Consignez vos factures fournisseurs, vos frais et leurs
+              règlements.
             </p>
           </article>
-          <article data-reveal class="tile">
-            <div class="icon" aria-hidden="true">≋</div>
-            <h3>Comptabilité</h3>
-            <p>
-              Consultez le journal, rapprochez vos opérations et exportez vos
-              écritures.
-            </p>
-          </article>
-          <article data-reveal class="tile">
-            <div class="icon" aria-hidden="true">▦</div>
+          <article data-reveal>
+            <span class="tile-icon" aria-hidden="true">▦</span>
             <h3>Catalogue et stock</h3>
             <p>
-              Retrouvez vos produits et services, vos mouvements et les
-              quantités disponibles.
+              Gérez produits, services, quantités disponibles et mouvements.
             </p>
           </article>
-          <article data-reveal class="tile">
-            <div class="icon" aria-hidden="true">◈</div>
-            <h3>Tableau de bord</h3>
+          <article data-reveal>
+            <span class="tile-icon" aria-hidden="true">≋</span>
+            <h3>Comptabilité</h3>
             <p>
-              Suivez les ventes, les encaissements, les dépenses et les factures
-              en retard.
+              Consultez le journal, le grand livre et la balance. Exportez vos
+              états de gestion en CSV.
             </p>
           </article>
         </div>
       </section>
-      <section id="equipe" class="team shell" data-reveal>
+
+      <section
+        id="equipe"
+        class="shell team custom-stage"
+        aria-labelledby="team-title"
+        data-reveal
+      >
         <div>
-          <p class="eyebrow"><span></span> TRAVAIL D’ÉQUIPE</p>
-          <h2>Chacun intervient au bon moment.</h2>
+          <p class="eyebrow">ÉQUIPE ET ACCÈS</p>
+          <h2 id="team-title">Chacun intervient <em>au bon moment.</em></h2>
           <p>
-            Invitez vos collaborateurs, définissez leurs rôles et configurez les
-            étapes de validation de vos documents.
+            Invitez vos collaborateurs et définissez leurs rôles, leurs
+            établissements et leurs accès aux documents.
           </p>
         </div>
         <ol>
@@ -247,10 +285,11 @@
           <li><span>03</span> La comptabilité suit le règlement</li>
         </ol>
       </section>
-      <section id="faq" class="section faq shell">
+
+      <section id="faq" class="shell section faq" aria-labelledby="faq-title">
         <div>
-          <p class="eyebrow"><span></span> QUESTIONS COURANTES</p>
-          <h2>Avant de commencer</h2>
+          <p class="eyebrow">QUESTIONS COURANTES</p>
+          <h2 id="faq-title">Avant de <em>commencer.</em></h2>
         </div>
         <div>
           <details>
@@ -263,37 +302,35 @@
           <details>
             <summary>Puis-je télécharger mes factures ?</summary>
             <p>
-              Oui. Les devis et les factures se téléchargent en PDF depuis votre
-              espace.
+              Oui. Téléchargez vos devis et factures en PDF depuis votre espace.
             </p>
           </details>
           <details>
-            <summary>Mon équipe peut-elle avoir des accès différents ?</summary>
+            <summary>Puis-je limiter l’accès à certaines factures ?</summary>
             <p>
-              Oui. Attribuez un rôle à chaque collaborateur et définissez qui
-              peut consulter, créer ou valider des opérations.
+              Oui. Le propriétaire peut limiter l’accès selon le rôle,
+              l’établissement et le document.
             </p>
           </details>
           <details>
-            <summary>Où consulter les offres ?</summary>
-            <p>
-              Les offres disponibles figurent dans la rubrique Abonnement de
-              votre espace DigiCSN.
-            </p>
+            <summary>Où consulter mon abonnement ?</summary>
+            <p>Ouvrez la rubrique Abonnement dans votre espace DigiCSN.</p>
           </details>
         </div>
       </section>
-      <section class="closing shell" data-reveal>
-        <h2>Prêt à gérer vos factures avec DigiCSN ?</h2>
-        <a class="button primary" href="https://app.digicsn.com/#inscription"
-          >Créer mon espace <span aria-hidden="true">↗</span></a
+      <section class="shell closing custom-stage" data-reveal>
+        <h2>Prêt à créer <em>votre espace ?</em></h2>
+        <a
+          class="button white-button"
+          href="https://app.digicsn.com/#inscription"
+          >Commencer <span aria-hidden="true">↗</span></a
         >
       </section>
     </main>
-    <footer class="footer shell">
+    <footer class="shell footer">
       <a class="brand" href="/"
-        ><img src="assets/logo.webp" width="154" height="36" alt="DigiCSN"
-      /></a>
+        ><img src="assets/icon.webp" alt="" width="33" height="33" />DigiCSN</a
+      >
       <p>Facturation et gestion d’entreprise au Sénégal.</p>
       <a href="https://app.digicsn.com/">Accéder à l’application ↗</a>
     </footer>

@@ -1,24 +1,24 @@
 const steps = {
   invoice: {
-    title: "Créez votre facture en FCFA.",
-    text: "Sélectionnez votre client, ajoutez les prestations et vérifiez le montant avant de soumettre la facture.",
+    title: "Préparez votre facture.",
+    text: "Choisissez votre client, ajoutez vos prestations et vérifiez le total en FCFA.",
     status: "Brouillon",
     tone: "draft",
-    action: "À soumettre pour validation",
+    action: "Prête à soumettre",
   },
   review: {
-    title: "Faites valider la facture.",
-    text: "Le responsable vérifie la facture et prend sa décision selon le circuit défini pour votre équipe.",
+    title: "Soumettez-la à validation.",
+    text: "Le responsable contrôle le document selon le circuit de validation défini pour votre équipe.",
     status: "En validation",
     tone: "pending",
-    action: "En attente du responsable",
+    action: "Décision du responsable",
   },
   payment: {
     title: "Enregistrez le règlement.",
-    text: "Une fois le paiement reçu, saisissez son montant et retrouvez le nouveau solde dans votre tableau de bord.",
+    text: "Lorsque le client règle la facture, enregistrez le paiement dans DigiCSN. Le reste à encaisser est recalculé.",
     status: "Payée",
     tone: "paid",
-    action: "Solde restant : 0 FCFA",
+    action: "Solde dans cette simulation : 0 FCFA",
   },
 };
 
@@ -37,7 +37,7 @@ function activate(tab) {
   panel.querySelector("#step-text").textContent = step.text;
   const status = panel.querySelector("#step-status");
   status.textContent = step.status;
-  status.className = "example-status " + step.tone;
+  status.className = "status " + step.tone;
   panel.querySelector("#step-action").textContent = step.action;
   transition?.cancel();
   if (!motion.matches) {
