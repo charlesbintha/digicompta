@@ -47,6 +47,41 @@ export const date = (value) =>
               year: "numeric",
           })
         : "—";
+export function subscriptionAccess(company, active) {
+    const trial = company.subscription_status === "trial";
+    const endsAt = trial ? company.trial_ends_at : company.subscription_ends_at;
+    const timestamp = endsAt?.replace(" ", "T");
+    const suspended = company.subscription_status === "suspended";
+    const expired =
+        !suspended &&
+        (active === undefined
+            ? Boolean(
+                  timestamp &&
+                      Date.parse(
+                          /(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp)
+                              ? timestamp
+                              : `${timestamp}Z`,
+                      ) < Date.now(),
+              )
+            : !active);
+
+    return {
+        expired,
+        label: suspended
+            ? "Accès suspendu"
+            : expired
+              ? trial
+                  ? "Essai expiré"
+                  : "Abonnement expiré"
+              : trial
+                ? "Période d’essai"
+                : "Abonnement actif",
+        detail: endsAt && !suspended
+            ? `${expired ? "Échu le" : "Jusqu’au"} ${date(endsAt)}`
+            : "",
+        restricted: suspended || expired,
+    };
+}
 export function status(invoice) {
     if (invoice.status === "issued" && invoice.due_date < today())
         return "overdue";

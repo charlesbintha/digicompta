@@ -12,7 +12,7 @@ import {
     Archive,
     BookOpen,
 } from "lucide-react";
-import { api, money, date, today } from "./api";
+import { api, money, date, subscriptionAccess, today } from "./api";
 import { Field, Modal } from "./Forms";
 
 const labels = {
@@ -1446,6 +1446,7 @@ export function SubscriptionPanel({ can, saved }) {
         [form, setForm] = useState(null),
         d = m.data;
     const [paymentMessage, setPaymentMessage] = useState("");
+    const access = d && subscriptionAccess(d.company, d.active);
     async function wave(order, check = false) {
         setPaymentMessage("");
         try {
@@ -1492,11 +1493,7 @@ export function SubscriptionPanel({ can, saved }) {
                         <div>
                             <span>Offre actuelle</span>
                             <strong>{d.company.plan}</strong>
-                            <small>
-                                {d.active
-                                    ? "Accès actif"
-                                    : "Accès en lecture seule ou suspendu"}
-                            </small>
+                            <small>{access.label}</small>
                         </div>
                         <div>
                             <span>Collaborateurs actifs</span>
@@ -1514,10 +1511,8 @@ export function SubscriptionPanel({ can, saved }) {
                         </div>
                     </div>
                     <p className="helper">
-                        {d.company.subscription_status === "trial"
-                            ? `Essai jusqu’au ${date(d.company.trial_ends_at)}`
-                            : `Fin d’abonnement : ${date(d.company.subscription_ends_at)}`}
-                        .{" "}
+                        {access.detail && `${access.detail}. `}
+                        {access.expired && "Les données de votre entreprise restent consultables. "}
                         {d.wave_enabled
                             ? "Réglez votre abonnement avec Wave. Chaque renouvellement nécessite votre validation dans Wave."
                             : "Le paiement Wave est en cours de configuration. La validation manuelle du règlement reste disponible auprès du support."}

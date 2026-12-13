@@ -42,6 +42,7 @@ import {
     today,
     date,
     status,
+    subscriptionAccess,
     statuses,
     roles,
 } from "./api";
@@ -902,26 +903,8 @@ function App() {
         window.addEventListener("digi:session-expired", expire);
         return () => window.removeEventListener("digi:session-expired", expire);
     }, []);
-    const expired =
-        session &&
-        ((session.company.subscription_status === "trial" &&
-            session.company.trial_ends_at &&
-            new Date(
-                session.company.trial_ends_at.replace(" ", "T") +
-                    (/Z|[+]\d\d:\d\d$/.test(session.company.trial_ends_at)
-                        ? ""
-                        : "Z"),
-            ) < new Date()) ||
-            (session.company.subscription_status === "active" &&
-                session.company.subscription_ends_at &&
-                new Date(
-                    session.company.subscription_ends_at.replace(" ", "T") +
-                        (/Z|[+]\d\d:\d\d$/.test(
-                            session.company.subscription_ends_at,
-                        )
-                            ? ""
-                            : "Z"),
-                ) < new Date()));
+    const subscription = session ? subscriptionAccess(session.company) : null;
+    const expired = subscription?.expired;
     const can = (p) =>
         session?.permissions.includes(p) &&
         (!expired ||
@@ -1305,19 +1288,11 @@ function App() {
                 <div className="sidebar-bottom">
                     <div className="plan-box">
                         <span>
-                            <span className="tiny-dot green" /> Offre{" "}
-                            {session.company.plan}
+                            <span className={`tiny-dot ${subscription.restricted ? "orange" : "green"}`} />
+                            Offre {session.company.plan}
                         </span>
-                        <strong>
-                            {session.company.subscription_status === "trial"
-                                ? "Votre espace prend vie."
-                                : "Tout pour avancer."}
-                        </strong>
-                        <p>
-                            {session.company.subscription_status === "trial"
-                                ? `Essai jusqu’au ${date(session.company.trial_ends_at)}`
-                                : "Abonnement actif"}
-                        </p>
+                        <strong>{subscription.label}</strong>
+                        {subscription.detail && <p>{subscription.detail}</p>}
                         <button onClick={() => navigate("subscription")}>
                             Mon abonnement <ArrowUpRight size={15} />
                         </button>
@@ -1380,16 +1355,17 @@ function App() {
                     </div>
                 </header>
                 <main>
-                    {expired && page !== "admin" && page !== "security" && (
+                    {expired && !["admin", "security", "subscription"].includes(page) && (
                         <div className="info-banner">
-                            L’abonnement de votre entreprise a expiré. Ses données restent
-                            consultables.{" "}
-                            <button
-                                className="button secondary small"
-                                onClick={() => navigate("subscription")}
-                            >
-                                Gérer l’abonnement
-                            </button>
+                            {subscription.label} pour {session.company.name}. Les données restent consultables.{" "}
+                            {can("subscription.read") && (
+                                <button
+                                    className="button secondary small"
+                                    onClick={() => navigate("subscription")}
+                                >
+                                    Gérer l’abonnement
+                                </button>
+                            )}
                         </div>
                     )}
                     {session.user.email === "demo@digicompta.test" && (
@@ -1846,34 +1822,15 @@ function App() {
                                             <CreditCard />
                                         </div>
                                         <h2>Offre {session.company.plan}</h2>
-                                        <p>
-                                            {session.company
-                                                .subscription_status === "trial"
-                                                ? "Période d’essai"
-                                                : "Abonnement actif"}
-                                        </p>
                                         <dl>
                                             <div>
                                                 <dt>Statut</dt>
-                                                <dd>
-                                                    {session.company
-                                                        .subscription_status ===
-                                                    "trial"
-                                                        ? "Essai"
-                                                        : "Actif"}
-                                                </dd>
+                                                <dd>{subscription.label}</dd>
                                             </div>
-                                            {session.company
-                                                .subscription_status ===
-                                                "trial" && (
+                                            {subscription.detail && (
                                                 <div>
-                                                    <dt>Fin de l’essai</dt>
-                                                    <dd>
-                                                        {date(
-                                                            session.company
-                                                                .trial_ends_at,
-                                                        )}
-                                                    </dd>
+                                                    <dt>Échéance</dt>
+                                                    <dd>{subscription.detail}</dd>
                                                 </div>
                                             )}
                                             <div>
