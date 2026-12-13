@@ -2815,6 +2815,10 @@ td strong {
     gap: 8px;
 }
 
+.security-confirmation .modal-actions {
+    flex-wrap: wrap;
+}
+
 .security-key .security-secret {
     margin-block: 10px;
 }

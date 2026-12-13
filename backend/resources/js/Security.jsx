@@ -7,6 +7,7 @@ const securityActions = {
     "two-factor/setup": {
         title: "Configurer la double authentification",
         submit: "Afficher le QR code",
+        subtitle: "Saisissez votre mot de passe actuel pour afficher le QR code à scanner.",
     },
     "two-factor-disable": {
         title: "Désactiver la double authentification",
@@ -58,7 +59,7 @@ function SecurityConfirmation({
     const [next, setNext] = useState("");
     const [confirmation, setConfirmation] = useState("");
     const changingPassword = action === "password";
-    const { title, submit: submitLabel = title } =
+    const { title, subtitle, submit: submitLabel = title } =
         action === "recovery-key"
             ? {
                   title: recoveryExists
@@ -68,8 +69,9 @@ function SecurityConfirmation({
             : securityActions[action];
 
     return (
-        <Modal title={title} close={close}>
+        <Modal title={title} subtitle={subtitle} close={close}>
             <form
+                className="record-form security-confirmation"
                 onSubmit={(event) => {
                     event.preventDefault();
                     submit({
@@ -100,6 +102,7 @@ function SecurityConfirmation({
                     label="Mot de passe actuel"
                     type="password"
                     autoComplete="current-password"
+                    autoFocus
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     required
