@@ -1,8 +1,7 @@
 export async function api(path, options = {}) {
-    const headers = {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-    };
+    const multipart = options.body instanceof FormData;
+    const headers = { Accept: "application/json" };
+    if (!multipart) headers["Content-Type"] = "application/json";
     if (options.method && options.method !== "GET") {
         const csrf = await fetch("/api/v1/csrf", {
             headers: { Accept: "application/json" },
@@ -12,7 +11,9 @@ export async function api(path, options = {}) {
     const response = await fetch(`/api/v1${path}`, {
         ...options,
         headers,
-        body: options.body ? JSON.stringify(options.body) : undefined,
+        body: multipart
+            ? options.body
+            : options.body ? JSON.stringify(options.body) : undefined,
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {

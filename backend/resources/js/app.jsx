@@ -4,6 +4,7 @@ import brandSignature from "./digicsn-logo-signature.webp";
 import { AuditPanel, Pagination } from "./Audit";
 import { AcceptInvitation } from "./Invitations";
 import { SecurityPanel, RecoveryForm } from "./Security";
+import { brandingTheme, CompanyBranding } from "./CompanyBranding";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -1298,7 +1299,7 @@ function App() {
             match(`${i.number || ""} ${i.customer_snapshot.name}`),
     );
     return (
-        <div className="app-shell">
+        <div className="app-shell" style={platform ? undefined : brandingTheme(session.branding?.accent_color)}>
             {mobile && (
                 <button
                     className="sidebar-overlay"
@@ -1351,7 +1352,9 @@ function App() {
                     <>
                         <div className="workspace-switch">
                             <div className="workspace-icon">
-                                {session.company.name.slice(0, 2).toUpperCase()}
+                                {session.branding?.logo_url ? (
+                                    <img className="workspace-company-logo" src={session.branding.logo_url} alt="" />
+                                ) : session.company.name.slice(0, 2).toUpperCase()}
                             </div>
                             <div>
                                 <strong>{session.company.name}</strong>
@@ -1858,6 +1861,14 @@ function App() {
                             {page === "security" && <SecurityPanel />}
                             {page === "settings" && (
                                 <div className="settings-grid">
+                                    {session.branding && (
+                                        <CompanyBranding
+                                            key={session.company.id}
+                                            branding={session.branding}
+                                            canEdit={can("settings.write")}
+                                            onSave={(branding) => setSession(current => ({ ...current, branding }))}
+                                        />
+                                    )}
                                     <section className="panel settings-card">
                                         <div className="section-icon">
                                             <Building2 />

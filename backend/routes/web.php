@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CommerceController;
 use App\Http\Controllers\CommunicationController;
+use App\Http\Controllers\CompanyBrandingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentAccessController;
 use App\Http\Controllers\DocumentPdfController;
@@ -107,6 +108,9 @@ Route::prefix('api/v1')->group(function () {
         Route::post('/invoices/{id}/transition', [BusinessController::class, 'transition']);
         Route::post('/invoices/{id}/payments', [BusinessController::class, 'payment']);
         Route::put('/settings', [BusinessController::class, 'settings']);
+        Route::post('/settings/branding', [CompanyBrandingController::class, 'update'])->middleware('throttle:15,1');
+        Route::get('/company/logo', [CompanyBrandingController::class, 'logo']);
+        Route::get('/settings/branding/preview', [DocumentPdfController::class, 'preview'])->middleware('throttle:30,1');
         Route::post('/members', [AccessController::class, 'member']);
         Route::put('/members/{id}', [AccessController::class, 'updateMember']);
         Route::get('/document-access', [DocumentAccessController::class, 'index']);

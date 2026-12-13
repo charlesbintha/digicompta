@@ -2852,3 +2852,131 @@ td strong {
 .enterprise-platform-link {
     margin-top: 12px;
 }
+
+.workspace-company-logo {
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: inherit;
+}
+.app-shell[style*="--company-accent"] .dashboard-heading {
+    background: radial-gradient(ellipse at 90% 3%, var(--brand-line), transparent 69%), var(--brand-tint);
+    border-color: var(--brand-line);
+}
+.app-shell[style*="--company-accent"] .dashboard-heading .eyebrow,
+.app-shell[style*="--company-accent"] .chart-month[aria-pressed=true] > span {
+    color: var(--brand-strong);
+}
+.app-shell[style*="--company-accent"] .hello-dot,
+.app-shell[style*="--company-accent"] .bar.income,
+.app-shell[style*="--company-accent"] .green-bg {
+    background: var(--primary);
+}
+.app-shell[style*="--company-accent"] .chart-month:hover,
+.app-shell[style*="--company-accent"] .chart-month[aria-pressed=true] {
+    background: var(--brand-tint);
+}
+.branding-settings {
+    grid-column: 1 / -1;
+}
+.branding-fields {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+}
+.branding-fields legend,
+.branding-options h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+.branding-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0 20px;
+}
+.branding-options > div {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+.company-logo-preview {
+    display: block;
+    width: 132px;
+    height: 60px;
+    object-fit: contain;
+    padding: 6px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+.branding-color,
+.branding-sample {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.branding-color .field { margin-bottom: 4px; }
+.branding-color input[type="color"] {
+    width: 66px;
+    height: 36px;
+    padding: 3px;
+}
+.branding-sample { margin-top: 8px; }
+.sample-nav {
+    background: var(--brand-tint);
+    color: var(--brand-strong);
+    padding: 8px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+.invoice-template-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.invoice-template-option {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+    cursor: pointer;
+}
+.invoice-template-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--brand-tint);
+}
+.invoice-template-option input { justify-self: start; }
+.invoice-template-option > span:last-child { color: var(--muted); }
+.invoice-template-sample {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+    height: 56px;
+    padding: 7px;
+}
+.invoice-template-sample i { height: 3px; background: var(--brand-line); }
+.invoice-template-sample i:first-child { background: var(--primary); }
+.invoice-template-sample i:last-child { width: 45%; justify-self: end; }
+.template-modern i:first-child { height: 12px; }
+.template-minimal i:first-child { height: 1px; }
+.template-signature { border-top: 5px solid var(--primary); }
+.template-compact { gap: 3px; }
+.template-compact i { height: 2px; }
+@media (max-width: 720px) {
+    .branding-options { grid-template-columns: minmax(0, 1fr); }
+}

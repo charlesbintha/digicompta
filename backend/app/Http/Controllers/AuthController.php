@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\CompanyBranding;
 use App\Support\Tenant;
 use App\Support\Totp;
 use Illuminate\Http\JsonResponse;
@@ -99,7 +100,9 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json(['user' => $request->user(), 'company' => Tenant::company($request),
+        $company = Tenant::company($request);
+
+        return response()->json(['user' => $request->user(), 'company' => $company, 'branding' => CompanyBranding::metadata($company->id),
             'role' => Tenant::role($request), 'role_name' => collect(Tenant::roleOptions(Tenant::company($request)->id))->firstWhere('key', Tenant::role($request))['name'] ?? 'Accès personnalisé', 'permissions' => Tenant::effectivePermissions($request)]);
     }
 
