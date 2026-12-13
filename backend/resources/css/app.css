@@ -2650,3 +2650,107 @@ td strong {
     color: var(--muted);
     font-size: 12px;
 }
+
+/* Indigo and violet identity shared with DigiCSN's public site. */
+:root {
+    --primary: #5940c7;
+    --brand-strong: #48309f;
+    --brand-tint: #f0ebff;
+    --brand-line: #ded5fc;
+    --bg: #f7f6fc;
+    --border: #e8e5f3;
+    --muted: #625c76;
+    color: #231b39;
+}
+.button.primary:hover { background: var(--brand-strong); }
+.sidebar nav > button.active, .filter-tabs button.active,
+.sidebar nav > button:hover, .icon-button:hover {
+    background: var(--brand-tint);
+    color: var(--brand-strong);
+}
+.nav-count, .workspace-icon, .plan-box, .plan-box > button, .security-secret {
+    background: var(--brand-tint);
+    color: var(--brand-strong);
+    border-color: var(--brand-line);
+}
+.sidebar .brand-mark { background: var(--brand-tint); }
+.auth-story {
+    background: radial-gradient(ellipse at 68% 18%, #49329d, transparent 60%), #19122e;
+}
+.auth-copy h1 em, .auth-story .brand-dot { color: #d0c0ff; }
+.auth-copy .eyebrow, .auth-copy p, .auth-benefits > span, .auth-footer { color: #dfd7f2; }
+.dashboard-heading {
+    padding: clamp(18px, 3vw, 30px);
+    border-radius: 20px;
+    border: 1px solid #e1d8fb;
+    background: radial-gradient(ellipse at 90% 3%, #e2d7ff, transparent 69%), #f0ecff;
+}
+.dashboard-heading h1 { color: #251945; }
+.dashboard-heading .eyebrow { color: #5a4297; }
+.dashboard-heading p { color: #55496f; }
+.dashboard-heading .hello-dot { background: #795cf0; }
+.metrics .metric, .chart-panel { border-radius: 17px; border-color: var(--border); }
+.metrics .metric { transition: box-shadow .2s ease, border-color .2s ease; }
+.metrics .metric:hover { border-color: #d6c9fb; box-shadow: 0 8px 28px #3222610d; }
+.metrics .metric strong, .chart-readout b { font-variant-numeric: tabular-nums; }
+.metric-icon.purple { background: var(--brand-tint); color: var(--brand-strong); }
+.tiny-dot.purple { background: #795cf0; }
+.attention-panel {
+    background: radial-gradient(ellipse at 90% 0, #382667, transparent 80%), #201634;
+    border-color: #342548;
+    color: #fff;
+    border-radius: 17px;
+}
+.attention-top .eyebrow, .attention-icon, .attention-panel > p { color: #d8cced; }
+.attention-panel > button {
+    color: #f3eefc;
+    background: #ffffff0c;
+    border-color: #ffffff2b;
+    border-radius: 10px;
+    min-height: 44px;
+}
+.attention-panel > button:hover { background: #ffffff20; }
+.attention-count { color: #dfd2ff; }
+.chart-readout {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 11px 14px;
+    margin: 0 22px;
+    color: #554a6c;
+    background: #f7f4ff;
+    border-radius: 10px;
+    font-size: 12px;
+}
+.chart-readout strong { text-transform: capitalize; color: #352151; }
+.chart-readout b { margin-left: 4px; color: #352151; }
+.green-bg, .bar.income { background: #7250df; }
+.sand-bg, .bar.expense { background: #a89ac4; }
+.chart-columns { gap: 4px; }
+.chart-month {
+    display: block;
+    background: transparent;
+    padding: 4px;
+    min-width: 26px;
+    border-radius: 8px;
+    transition: background-color .18s ease;
+}
+.chart-month:hover, .chart-month[aria-pressed=true] { background: #f1ebff; }
+.chart-month[aria-pressed=true] > span { color: #4d2dae; font-weight: 800; }
+.chart-month:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+.bars { gap: clamp(2px, .5vw, 6px); }
+.bar { width: min(19px, 38%); }
+.grid-lines i { border-color: #eee8f8; }
+@media(max-width:540px) {
+    .chart-readout { margin-inline: 12px; }
+    .chart-readout strong { flex-basis: 100%; }
+    .chart { gap: 8px; padding-inline: 12px; }
+    .dashboard-heading { border-radius: 15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .metrics .metric, .chart-month, .button { transition: none; }
+}

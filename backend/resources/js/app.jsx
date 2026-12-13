@@ -609,218 +609,224 @@ function InvoiceTable({
     );
 }
 function Dashboard({ data, session, open, navigate, can }) {
-    const [period, setPeriod] = useState("month");
-    const summary = data.dashboard;
-    const revenue = summary?.periods[period].revenue || 0;
-    const received = summary?.periods[period].received || 0;
-    const spent = summary?.periods[period].spent || 0;
-    const unpaid = summary?.unpaid || 0;
-    const pending = { length: summary?.pending || 0 };
-    const overdue = { length: summary?.overdue || 0 };
-    const months = (summary?.months || []).map((m) => ({
-        ...m,
-        label: new Date(`${m.key}-01T12:00:00Z`).toLocaleDateString("fr-SN", {
-            month: "short",
-        }),
-    }));
-    const max = Math.max(...months.flatMap((m) => [m.received, m.spent]), 1);
-    const metrics = [
-        [
-            "Ventes facturées",
-            revenue,
-            FileText,
-            "Factures validées, TTC net d’avoirs",
-            "green",
-        ],
-        [
-            "Encaissements",
-            received,
-            ArrowDownLeft,
-            "Paiements enregistrés",
-            "blue",
-        ],
-        ["À encaisser", unpaid, Clock, "Solde global des factures", "orange"],
-        [
-            "Décaissements",
-            spent,
-            ArrowUpRight,
-            "Dépenses, règlements fournisseurs et remboursements",
-            "purple",
-        ],
-    ];
-    return (
-        <>
-            <div className="page-heading">
-                <div>
-                    <div className="eyebrow">
-                        VOTRE ENTREPRISE EN UN COUP D’ŒIL
-                    </div>
-                    <h1>
-                        Bonjour, {session.user.name.split(" ")[0]}{" "}
-                        <span className="hello-dot" />
-                    </h1>
-                    <p>Voici où en est votre activité. À vous de jouer.</p>
-                </div>
-                <div className="heading-actions">
-                    <select
-                        aria-label="Période des indicateurs"
-                        value={period}
-                        onChange={(e) => setPeriod(e.target.value)}
-                    >
-                        <option value="month">Ce mois-ci</option>
-                        <option value="all">Toute la période</option>
-                    </select>
-                    {can("invoices.write") && (
-                        <button
-                            className="button primary"
-                            onClick={() => open({ kind: "invoice" })}
-                        >
-                            <Plus size={18} /> Nouvelle facture
-                        </button>
-                    )}
-                </div>
+  const [period, setPeriod] = useState("month");
+  const [monthKey, setMonthKey] = useState(null);
+  const summary = data.dashboard;
+  const revenue = summary?.periods[period].revenue || 0;
+  const received = summary?.periods[period].received || 0;
+  const spent = summary?.periods[period].spent || 0;
+  const unpaid = summary?.unpaid || 0;
+  const pending = { length: summary?.pending || 0 };
+  const overdue = { length: summary?.overdue || 0 };
+  const months = (summary?.months || []).map((m) => ({
+    ...m,
+    label: new Date(`${m.key}-01T12:00:00Z`).toLocaleDateString("fr-SN", {
+      month: "short",
+    }),
+  }));
+  const selectedMonth = months.find((m) => m.key === monthKey) ?? months.at(-1);
+  const max = Math.max(...months.flatMap((m) => [m.received, m.spent]), 1);
+  const metrics = [
+    [
+      "Ventes facturées",
+      revenue,
+      FileText,
+      "Factures validées, TTC net d’avoirs",
+      "purple",
+    ],
+    [
+      "Encaissements",
+      received,
+      ArrowDownLeft,
+      "Paiements enregistrés",
+      "green",
+    ],
+    ["À encaisser", unpaid, Clock, "Solde global des factures", "orange"],
+    [
+      "Décaissements",
+      spent,
+      ArrowUpRight,
+      "Dépenses, règlements fournisseurs et remboursements",
+      "blue",
+    ],
+  ];
+  return (
+    <>
+      <div className="page-heading dashboard-heading">
+        <div>
+          <div className="eyebrow">VUE D’ENSEMBLE</div>
+          <h1>
+            Bonjour, {session.user.name.split(" ")[0]}{" "}
+            <span className="hello-dot" />
+          </h1>
+          <p>{session.company.name}</p>
+        </div>
+        <div className="heading-actions">
+          <select
+            aria-label="Période des indicateurs"
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+          >
+            <option value="month">Ce mois-ci</option>
+            <option value="all">Toute la période</option>
+          </select>
+          {can("invoices.write") && (
+            <button
+              className="button primary"
+              onClick={() => open({ kind: "invoice" })}
+            >
+              <Plus size={18} /> Nouvelle facture
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="metrics">
+        {metrics.map(([label, value, Icon, caption, color]) => (
+          <article className="metric" key={label}>
+            <div className="metric-top">
+              <span>{label}</span>
+              <div className={`metric-icon ${color}`}>
+                <Icon size={18} />
+              </div>
             </div>
-            <div className="metrics">
-                {metrics.map(([label, value, Icon, caption, color]) => (
-                    <article className="metric" key={label}>
-                        <div className="metric-top">
-                            <span>{label}</span>
-                            <div className={`metric-icon ${color}`}>
-                                <Icon size={18} />
-                            </div>
-                        </div>
-                        <strong>
-                            {money(value).replace(" FCFA", "")}{" "}
-                            <small>FCFA</small>
-                        </strong>
-                        <div className="metric-caption">
-                            <span className={`tiny-dot ${color}`} />
-                            {caption}
-                        </div>
-                    </article>
+            <strong>
+              {money(value).replace(" FCFA", "")} <small>FCFA</small>
+            </strong>
+            <div className="metric-caption">
+              <span className={`tiny-dot ${color}`} />
+              {caption}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="dashboard-middle">
+        <section className="panel chart-panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Trésorerie</h2>
+              <p>Encaissements et décaissements · 6 derniers mois</p>
+            </div>
+            <div className="legend">
+              <span>
+                <i className="green-bg" />
+                Entrées
+              </span>
+              <span>
+                <i className="sand-bg" />
+                Sorties
+              </span>
+            </div>
+          </div>
+          {selectedMonth && (
+            <div className="chart-readout" aria-live="polite">
+              <strong>
+                {new Date(
+                  `${selectedMonth.key}-01T12:00:00Z`,
+                ).toLocaleDateString("fr-SN", {
+                  month: "long",
+                  year: "numeric",
+                })}
+              </strong>
+              <span>
+                Entrées <b>{money(selectedMonth.received)}</b>
+              </span>
+              <span>
+                Sorties <b>{money(selectedMonth.spent)}</b>
+              </span>
+            </div>
+          )}
+          <div
+            className="chart"
+            role="group"
+            aria-label="Choisir un mois pour consulter les flux"
+          >
+            <div className="chart-labels">
+              {[1, 0.75, 0.5, 0.25, 0].map((v) => (
+                <span key={v}>{shortMoney(max * v)}</span>
+              ))}
+            </div>
+            <div className="chart-plot">
+              <div className="grid-lines">
+                {[0, 1, 2, 3, 4].map((v) => (
+                  <i key={v} />
                 ))}
+              </div>
+              <div className="chart-columns">
+                {months.map((m) => (
+                  <button
+                    type="button"
+                    className="chart-month"
+                    key={m.key}
+                    aria-label={`${m.label} : entrées ${money(m.received)}, sorties ${money(m.spent)}`}
+                    aria-pressed={selectedMonth?.key === m.key}
+                    onClick={() => setMonthKey(m.key)}
+                  >
+                    <div className="bars" aria-hidden="true">
+                      <div
+                        className="bar income"
+                        title={money(m.received)}
+                        style={{
+                          height: `${(m.received / max) * 100}%`,
+                        }}
+                      />
+                      <div
+                        className="bar expense"
+                        title={money(m.spent)}
+                        style={{
+                          height: `${(m.spent / max) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <span aria-hidden="true">{m.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="dashboard-middle">
-                <section className="panel chart-panel">
-                    <div className="panel-heading">
-                        <div>
-                            <h2>Votre trésorerie en mouvement</h2>
-                            <p>Encaissements et dépenses · 6 derniers mois</p>
-                        </div>
-                        <div className="legend">
-                            <span>
-                                <i className="green-bg" />
-                                Entrées
-                            </span>
-                            <span>
-                                <i className="sand-bg" />
-                                Sorties
-                            </span>
-                        </div>
-                    </div>
-                    <div
-                        className="chart"
-                        role="img"
-                        aria-label={`Flux mensuels. ${months.map((m) => `${m.label} : entrées ${money(m.received)}, sorties ${money(m.spent)}`).join(". ")}`}
-                    >
-                        <div className="chart-labels">
-                            {[1, 0.75, 0.5, 0.25, 0].map((v) => (
-                                <span key={v}>{shortMoney(max * v)}</span>
-                            ))}
-                        </div>
-                        <div className="chart-plot">
-                            <div className="grid-lines">
-                                {[0, 1, 2, 3, 4].map((v) => (
-                                    <i key={v} />
-                                ))}
-                            </div>
-                            <div className="chart-columns">
-                                {months.map((m) => (
-                                    <div className="chart-month" key={m.key}>
-                                        <div className="bars">
-                                            <div
-                                                className="bar income"
-                                                title={money(m.received)}
-                                                style={{
-                                                    height: `${(m.received / max) * 100}%`,
-                                                }}
-                                            />
-                                            <div
-                                                className="bar expense"
-                                                title={money(m.spent)}
-                                                style={{
-                                                    height: `${(m.spent / max) * 100}%`,
-                                                }}
-                                            />
-                                        </div>
-                                        <span>{m.label}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                <section className="attention-panel">
-                    <div className="attention-top">
-                        <span className="eyebrow">LE BON RÉFLEXE</span>
-                        <div className="attention-icon">
-                            <CheckCheck size={28} />
-                        </div>
-                    </div>
-                    <h2>Un œil sur l’essentiel.</h2>
-                    <p>Gardez une longueur d’avance sur vos échéances.</p>
-                    <button onClick={() => navigate("invoices", "pending")}>
-                        <span>
-                            <span className="attention-count">
-                                {pending.length}
-                            </span>{" "}
-                            facture{pending.length > 1 ? "s" : ""} à valider
-                        </span>
-                        <ArrowUpRight size={18} />
-                    </button>
-                    <button onClick={() => navigate("invoices", "overdue")}>
-                        <span>
-                            <span className="attention-count">
-                                {overdue.length}
-                            </span>{" "}
-                            facture{overdue.length > 1 ? "s" : ""} en retard
-                        </span>
-                        <ArrowUpRight size={18} />
-                    </button>
-                    <div className="attention-foot">
-                        <ShieldCheck size={14} /> Chaque action est journalisée.
-                    </div>
-                </section>
+          </div>
+        </section>
+        <section className="attention-panel">
+          <div className="attention-top">
+            <span className="eyebrow">À TRAITER</span>
+            <div className="attention-icon">
+              <CheckCheck size={28} />
             </div>
-            <section className="panel">
-                <div className="panel-heading">
-                    <div>
-                        <h2>Dernières factures</h2>
-                        <p>Vos ventes les plus récentes, au même endroit.</p>
-                    </div>
-                    <button
-                        className="text-button"
-                        onClick={() => navigate("invoices")}
-                    >
-                        Toutes les factures <ArrowRight size={16} />
-                    </button>
-                </div>
-                <InvoiceTable
-                    invoices={data.invoices.slice(0, 5)}
-                    open={open}
-                    can={can}
-                    compact
-                />
-            </section>
-            <div className="dashboard-footer">
-                <span>
-                    <span className="tiny-dot green" /> Données de votre espace
-                    entreprise
-                </span>
-                <span>Fait pour entreprendre, au Sénégal.</span>
-            </div>
-        </>
-    );
+          </div>
+          <h2>Validations et échéances</h2>
+          <p>Ouvrez la liste correspondante pour traiter les factures.</p>
+          <button onClick={() => navigate("invoices", "pending")}>
+            <span>
+              <span className="attention-count">{pending.length}</span> facture
+              {pending.length > 1 ? "s" : ""} à valider
+            </span>
+            <ArrowUpRight size={18} />
+          </button>
+          <button onClick={() => navigate("invoices", "overdue")}>
+            <span>
+              <span className="attention-count">{overdue.length}</span> facture
+              {overdue.length > 1 ? "s" : ""} en retard
+            </span>
+            <ArrowUpRight size={18} />
+          </button>
+        </section>
+      </div>
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Dernières factures</h2>
+          </div>
+          <button className="text-button" onClick={() => navigate("invoices")}>
+            Toutes les factures <ArrowRight size={16} />
+          </button>
+        </div>
+        <InvoiceTable
+          invoices={data.invoices.slice(0, 5)}
+          open={open}
+          can={can}
+          compact
+        />
+      </section>
+    </>
+  );
 }
 function App() {
     const [listPage, setListPage] = useState(1),
