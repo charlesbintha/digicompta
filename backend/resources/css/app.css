@@ -2764,3 +2764,80 @@ td strong {
     border-radius: 8px;
     background: #fff;
 }
+
+.security-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.security-status {
+    border-radius: 999px;
+    padding: 4px 10px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.security-status.is-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.security-enrollment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.security-enrollment > div,
+.security-enrollment > form {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.security-enrollment h3,
+.security-enrollment p {
+    margin: 0 0 10px;
+}
+
+.account-security summary {
+    cursor: pointer;
+}
+
+.security-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.security-key .security-secret {
+    margin-block: 10px;
+}
+
+.security-sessions {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    margin: 12px 0;
+    padding: 0;
+}
+
+.security-sessions li {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+    .security-enrollment {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
