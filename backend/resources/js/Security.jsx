@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
 import { Field } from "./Forms";
+import { authenticatorQr } from "./authenticatorQr";
 
 export function SecurityPanel() {
     const [data, setData] = useState(null),
@@ -49,6 +50,7 @@ export function SecurityPanel() {
             setBusy(false);
         }
     }
+    const qr = React.useMemo(() => authenticatorQr(secret), [secret]);
     return (
         <div className="module-stack">
             <section className="panel settings-card">
@@ -163,12 +165,38 @@ export function SecurityPanel() {
                 </p>
                 {secret ? (
                     <>
-                        <p>
-                            Dans votre application, ajoutez un compte avec une
-                            clé de configuration, choisissez « basé sur le temps
-                            », puis saisissez :
-                        </p>
-                        <p className="security-secret">{secret}</p>
+                        {qr && (
+                            <>
+                                <p>
+                                    Dans Google Authenticator, appuyez sur « +
+                                    », puis sur « Scanner un code QR ».
+                                </p>
+                                <svg
+                                    className="security-qr"
+                                    role="img"
+                                    aria-label="Code QR de configuration DigiCSN"
+                                    viewBox={`0 0 ${qr.size} ${qr.size}`}
+                                    width="225"
+                                    height="225"
+                                    shapeRendering="crispEdges"
+                                >
+                                    <rect
+                                        width={qr.size}
+                                        height={qr.size}
+                                        fill="#fff"
+                                    />
+                                    <path d={qr.path} fill="#000" />
+                                </svg>
+                            </>
+                        )}
+                        <details>
+                            <summary>Saisir la clé manuellement</summary>
+                            <p>
+                                Ajoutez un compte nommé DigiCSN, choisissez «
+                                basé sur le temps » et saisissez cette clé.
+                            </p>
+                            <p className="security-secret">{secret}</p>
+                        </details>
                         <p>
                             Saisissez le code à six chiffres dans le champ en
                             haut de cette page.

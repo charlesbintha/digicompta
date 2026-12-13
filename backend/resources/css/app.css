@@ -2754,3 +2754,13 @@ td strong {
 @media(prefers-reduced-motion:reduce) {
     .metrics .metric, .chart-month, .button { transition: none; }
 }
+
+.security-qr {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-block: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+}
