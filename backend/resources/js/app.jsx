@@ -859,6 +859,13 @@ function PlatformAccess({ saved, navigate }) {
     return <PlatformPanel saved={saved} />;
 }
 
+function initialPage(session) {
+    if (new URLSearchParams(window.location.search).has("wave_order")) {
+        return "subscription";
+    }
+    return session.user.is_super_admin ? "admin" : "dashboard";
+}
+
 function App() {
     const [listPage, setListPage] = useState(1),
         [listBusy, setListBusy] = useState(false);
@@ -866,11 +873,7 @@ function App() {
     const [session, setSession] = useState(null),
         [loading, setLoading] = useState(true),
         [data, setData] = useState(emptyData),
-        [page, setPage] = useState(
-            new URLSearchParams(window.location.search).has("wave_order")
-                ? "subscription"
-                : "dashboard",
-        ),
+        [page, setPage] = useState("dashboard"),
         [modal, setModal] = useState(null),
         [search, setSearch] = useState(""),
         [filter, setFilter] = useState("all"),
@@ -903,6 +906,8 @@ function App() {
         window.addEventListener("digi:session-expired", expire);
         return () => window.removeEventListener("digi:session-expired", expire);
     }, []);
+    const superAdmin = session?.user.is_super_admin;
+    const platform = superAdmin && (page === "admin" || page === "security");
     const subscription = session ? subscriptionAccess(session.company) : null;
     const expired = subscription?.expired;
     const can = (p) =>
@@ -913,7 +918,7 @@ function App() {
             p?.startsWith("subscription."));
     useEffect(() => {
         api("/me")
-            .then(setSession)
+            .then(startSession)
             .catch((e) => {
                 if (e.status !== 401) setError(e.message);
             })
@@ -949,7 +954,10 @@ function App() {
         return () => clearTimeout(id);
     }, [success]);
     async function refresh(current = session) {
-        if (page === "admin") return;
+        if (page === "admin" || page === "security") {
+            setListBusy(false);
+            return;
+        }
         if (current?.company.subscription_status === "suspended") {
             setData(emptyData);
             setAccess(emptyAccess);
@@ -965,7 +973,6 @@ function App() {
             "suppliers",
             "products",
             "expenses",
-            "security",
             "activity",
             "reports",
             "quotes",
@@ -1003,6 +1010,12 @@ function App() {
             setAccess(await api("/access"));
         else setAccess(emptyAccess);
     }
+    function startSession(current) {
+        setError("");
+        setSession(current);
+        setPage(initialPage(current));
+    }
+
     function navigate(next, selected = "all") {
         setPage(next);
         setListPage(1);
@@ -1069,12 +1082,7 @@ function App() {
                         {error}
                     </div>
                 )}
-                <Auth
-                    onLogin={(s) => {
-                        setError("");
-                        setSession(s);
-                    }}
-                />
+                <Auth onLogin={startSession} />
             </>
         );
     const headings = {
@@ -1218,85 +1226,129 @@ function App() {
                 className={`sidebar ${mobile ? "open" : ""}`}
             >
                 <Brand />
-                <div className="workspace-switch">
-                    <div className="workspace-icon">
-                        {session.company.name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                        <strong>{session.company.name}</strong>
-                        <small>Espace entreprise</small>
-                    </div>
-                    <Building2 size={15} />
-                </div>
-                <span className="nav-label">VOTRE ACTIVITÉ</span>
-                <nav>
-                    {nav
-                        .filter(
-                            ([id]) =>
-                                id === "security" || can(pagePermissions[id]),
-                        )
-                        .map(([id, label, Icon]) => (
+                {platform ? (
+                    <>
+                        <div className="workspace-switch">
+                            <div className="workspace-icon">
+                                <ShieldCheck size={20} />
+                            </div>
+                            <div>
+                                <strong>Plateforme DigiCSN</strong>
+                                <small>Espace administrateur</small>
+                            </div>
+                        </div>
+                        <nav aria-label="Administration de la plateforme">
                             <button
-                                key={id}
-                                className={page === id ? "active" : ""}
-                                onClick={() => navigate(id)}
+                                className={page === "admin" ? "active" : ""}
+                                onClick={() => navigate("admin")}
                             >
-                                <Icon size={19} />
-                                <span>{label}</span>
-                                {id === "invoices" &&
-                                    data.invoices.filter(
-                                        (i) => i.status === "pending",
-                                    ).length > 0 && (
-                                        <span className="nav-count">
-                                            {
-                                                data.invoices.filter(
-                                                    (i) =>
-                                                        i.status === "pending",
-                                                ).length
-                                            }
-                                        </span>
-                                    )}
+                                <Building2 size={19} /> Super administration
                             </button>
-                        ))}
-                </nav>
-                <span className="nav-label management-label">VOTRE ESPACE</span>
-                <nav>
-                    {secondaryNav
-                        .filter(
-                            ([id]) =>
-                                id === "security" || can(pagePermissions[id]),
-                        )
-                        .map(([id, label, Icon]) => (
                             <button
-                                key={id}
-                                className={page === id ? "active" : ""}
-                                onClick={() => navigate(id)}
+                                className={page === "security" ? "active" : ""}
+                                onClick={() => navigate("security")}
                             >
-                                <Icon size={19} />
-                                {label}
+                                <ShieldCheck size={19} /> Sécurité du compte
                             </button>
-                        ))}
-                    {session.user.is_super_admin && (
-                        <button
-                            className={page === "admin" ? "active" : ""}
-                            onClick={() => navigate("admin")}
-                        >
-                            <Building2 size={19} /> Super administration
-                        </button>
-                    )}
-                </nav>
-                <div className="sidebar-bottom">
-                    <div className="plan-box">
-                        <span>
-                            <span className={`tiny-dot ${subscription.restricted ? "orange" : "green"}`} />
-                            Offre {session.company.plan}
+                        </nav>
+                        <span className="nav-label management-label">
+                            ENTREPRISE
                         </span>
-                        <strong>{subscription.label}</strong>
-                        {subscription.detail && <p>{subscription.detail}</p>}
-                        <button onClick={() => navigate("subscription")}>
-                            Mon abonnement <ArrowUpRight size={15} />
-                        </button>
-                    </div>
+                        <nav aria-label="Accès à l’entreprise">
+                            <button onClick={() => navigate("dashboard")}>
+                                <Building2 size={19} />
+                                <span>Ouvrir {session.company.name}</span>
+                            </button>
+                        </nav>
+                    </>
+                ) : (
+                    <>
+                        <div className="workspace-switch">
+                            <div className="workspace-icon">
+                                {session.company.name.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <strong>{session.company.name}</strong>
+                                <small>Espace entreprise</small>
+                            </div>
+                            <Building2 size={15} />
+                        </div>
+                        <span className="nav-label">VOTRE ACTIVITÉ</span>
+                        <nav>
+                            {nav
+                                .filter(
+                                    ([id]) => can(pagePermissions[id]),
+                                )
+                                .map(([id, label, Icon]) => (
+                                    <button
+                                        key={id}
+                                        className={page === id ? "active" : ""}
+                                        onClick={() => navigate(id)}
+                                    >
+                                        <Icon size={19} />
+                                        <span>{label}</span>
+                                        {id === "invoices" &&
+                                            data.invoices.filter(
+                                                (i) => i.status === "pending",
+                                            ).length > 0 && (
+                                                <span className="nav-count">
+                                                    {
+                                                        data.invoices.filter(
+                                                            (i) =>
+                                                                i.status === "pending",
+                                                        ).length
+                                                    }
+                                                </span>
+                                            )}
+                                    </button>
+                                ))}
+                        </nav>
+                        <span className="nav-label management-label">
+                            VOTRE ESPACE
+                        </span>
+                        <nav>
+                            {secondaryNav
+                                .filter(
+                                    ([id]) =>
+                                        id === "security"
+                                            ? !superAdmin
+                                            : can(pagePermissions[id]),
+                                )
+                                .map(([id, label, Icon]) => (
+                                    <button
+                                        key={id}
+                                        className={page === id ? "active" : ""}
+                                        onClick={() => navigate(id)}
+                                    >
+                                        <Icon size={19} />
+                                        {label}
+                                    </button>
+                                ))}
+                            {superAdmin && (
+                                <button
+                                    className={page === "admin" ? "active" : ""}
+                                    onClick={() => navigate("admin")}
+                                >
+                                    <Building2 size={19} /> Super administration
+                                </button>
+                            )}
+                        </nav>
+                    </>
+                )}
+                <div className="sidebar-bottom">
+                    {!platform && (
+                        <div className="plan-box">
+                            <span>
+                                <span className={`tiny-dot ${subscription.restricted ? "orange" : "green"}`} />
+                                Offre {session.company.plan}
+                            </span>
+                            <strong>{subscription.label}</strong>
+                            {subscription.detail && <p>{subscription.detail}</p>}
+                            <button onClick={() => navigate("subscription")}>
+                                Mon abonnement <ArrowUpRight size={15} />
+                            </button>
+                        </div>
+                    )}
                     <button
                         className="profile"
                         onClick={logout}
@@ -1333,7 +1385,7 @@ function App() {
                         >
                             <Menu size={21} />
                         </button>
-                        <span>{page === "admin" ? "Plateforme DigiCSN" : "Mon entreprise"}</span>
+                        <span>{platform ? "Plateforme DigiCSN" : "Mon entreprise"}</span>
                         <span className="breadcrumb-slash">/</span>
                         <strong>
                             {page === "dashboard"
@@ -1345,13 +1397,15 @@ function App() {
                         <span className="country-chip">
                             <i /> Sénégal <span>·</span> XOF
                         </span>
-                        <button
-                            className="icon-button"
-                            aria-label="Ouvrir les notifications"
-                            onClick={() => navigate("notifications")}
-                        >
-                            <CircleHelp size={19} />
-                        </button>
+                        {!platform && (
+                            <button
+                                className="icon-button"
+                                aria-label="Ouvrir les notifications"
+                                onClick={() => navigate("notifications")}
+                            >
+                                <CircleHelp size={19} />
+                            </button>
+                        )}
                     </div>
                 </header>
                 <main>
@@ -1406,7 +1460,7 @@ function App() {
                             <div className="page-heading">
                                 <div>
                                     <div className="eyebrow">
-                                        {page === "admin"
+                                        {platform
                                             ? "DIGICSN PLATEFORME"
                                             : "VOTRE ESPACE DE GESTION"}
                                     </div>
