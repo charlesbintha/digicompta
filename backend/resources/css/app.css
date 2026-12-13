@@ -106,25 +106,21 @@ button {
 .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: -1.1px;
 }
-.brand-mark {
-    height: 34px;
-    width: 34px;
-    display: grid;
-    place-items: center;
-    background: var(--primary);
-    color: white;
-    border-radius: 10px;
+.brand-logo,
+.brand-signature {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
 }
-.brand-light {
-    font-weight: 500;
+.brand-logo {
+    width: 148px;
+    padding: 7px 10px;
+    background: #19122e;
 }
-.brand-dot {
-    color: #c69a5e;
+.brand-signature {
+    width: 216px;
 }
 .app-shell {
     display: flex;
@@ -1278,13 +1274,6 @@ td strong {
         0 0 0 120px #ffffff03,
         0 0 0 180px #ffffff02;
     pointer-events: none;
-}
-.auth-story .brand-mark {
-    background: #e2e8f0;
-    color: #2563eb;
-}
-.auth-story .brand-dot {
-    color: #cdb377;
 }
 .auth-copy {
     margin: auto 0;
@@ -2484,7 +2473,6 @@ td strong {
     color: #1e293b;
     background: var(--bg);
 }
-.brand-dot,
 .table-link,
 .text-button {
     color: var(--primary);
@@ -2535,11 +2523,6 @@ td strong {
     background: linear-gradient(145deg, #2563eb, #172554);
     color: #fff;
 }
-.auth-story .brand-mark {
-    background: #fff;
-    color: #2563eb;
-}
-.auth-story .brand-dot,
 .auth-copy h1 em {
     color: #bfdbfe;
 }
@@ -2673,11 +2656,10 @@ td strong {
     color: var(--brand-strong);
     border-color: var(--brand-line);
 }
-.sidebar .brand-mark { background: var(--brand-tint); }
 .auth-story {
     background: radial-gradient(ellipse at 68% 18%, #49329d, transparent 60%), #19122e;
 }
-.auth-copy h1 em, .auth-story .brand-dot { color: #d0c0ff; }
+.auth-copy h1 em { color: #d0c0ff; }
 .auth-copy .eyebrow, .auth-copy p, .auth-benefits > span, .auth-footer { color: #dfd7f2; }
 .dashboard-heading {
     padding: clamp(18px, 3vw, 30px);

@@ -44,8 +44,14 @@
 .custom-proof-item:nth-child(2) .custom-figure {
   font-size: clamp(1.2rem, 3.15vw, 2.45rem);
 }
-.digicsn-footer-mark img {
-  width: 100%;
+.digicsn-signature {
+  width: 176px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+}
+.custom-footer-appicon img {
+  width: 60%;
   height: auto;
 }
 #bk-proof .custom-figure {

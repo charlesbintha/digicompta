@@ -1,4 +1,6 @@
 import brandIcon from "./digicsn-icon.webp";
+import brandLogo from "./digicsn-logo.webp";
+import brandSignature from "./digicsn-logo-signature.webp";
 import { AuditPanel, Pagination } from "./Audit";
 import { AcceptInvitation } from "./Invitations";
 import { SecurityPanel, RecoveryForm } from "./Security";
@@ -144,16 +146,16 @@ const emptyData = {
     audit: [],
     team: [],
 };
-function Brand() {
+function Brand({ signature = false }) {
     return (
         <div className="brand">
-            <div className="brand-mark">
-                <img src={brandIcon} width="28" height="28" alt="" />
-            </div>
-            <span>
-                Digi<span className="brand-light">CSN</span>
-                <span className="brand-dot">.</span>
-            </span>
+            <img
+                className={signature ? "brand-signature" : "brand-logo"}
+                src={signature ? brandSignature : brandLogo}
+                width={signature ? 864 : 385}
+                height={signature ? 221 : 90}
+                alt="DigiCSN"
+            />
         </div>
     );
 }
@@ -234,7 +236,7 @@ function Auth({ onLogin }) {
     return (
         <div className="auth-page">
             <section className="auth-story">
-                <Brand />
+                <Brand signature />
                 <div className="auth-copy">
                     <span className="eyebrow">
                         PENSÉ POUR LES ENTREPRISES DU SÉNÉGAL
@@ -1069,7 +1071,7 @@ function App() {
     if (loading)
         return (
             <div className="loading-screen">
-                <Brand />
+                <img src={brandIcon} width="48" height="48" alt="DigiCSN" />
                 <LoaderCircle className="spin" />
                 <p>Ouverture de votre espace…</p>
             </div>
