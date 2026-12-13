@@ -1,338 +1,858 @@
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f5ff" />
-    <meta
-      name="description"
-      content="DigiCSN, logiciel de facturation et de gestion en FCFA pour les entreprises au Sénégal. Créez vos devis, suivez vos règlements et gérez votre équipe."
-    />
-    <link rel="canonical" href="https://digicsn.com/" />
-    <link rel="icon" href="assets/icon.webp" type="image/webp" />
-    <link rel="stylesheet" href="style.css?v=banking-1" />
-    <script type="module" src="experience.js?v=banking-1"></script>
-    <title>DigiCSN — Facturation et gestion en FCFA</title>
-  </head>
-  <body>
-    <a class="skip" href="#main">Aller au contenu</a>
-    <header class="site-header">
-      <div class="shell nav">
-        <a class="brand" href="/" aria-label="DigiCSN, accueil"
-          ><img src="assets/icon.webp" width="35" height="35" alt="" /><span
-            >DigiCSN</span
-          ></a
-        >
-        <nav aria-label="Navigation principale">
-          <a href="#produit">Le produit</a><a href="#facturation">Facturation</a
-          ><a href="#equipe">Équipe</a><a href="#faq">FAQ</a>
-        </nav>
-        <a class="button dark-button" href="https://app.digicsn.com/"
-          >Se connecter <span aria-hidden="true">↗</span></a
-        >
-      </div>
-    </header>
-    <main id="main">
-      <section
-        id="bk-hero"
-        class="shell hero custom-stage"
-        aria-labelledby="hero-title"
-      >
-        <svg
-          class="custom-flow"
-          viewBox="0 0 1200 640"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <path d="M-20 520C220 500 330 610 560 560S860 300 1220 330" />
-          <path d="M-20 580C260 560 420 660 640 600S940 420 1220 440" />
-          <circle class="flow-dot" r="3" />
-          <circle class="flow-dot flow-dot-second" r="3" />
-        </svg>
-        <div class="hero-copy">
-          <p class="hero-chip">
-            <span aria-hidden="true"></span> Gestion d’entreprise au Sénégal
-          </p>
-          <h1 id="hero-title">
-            Facturez. Suivez.<br /><em>Gardez le cap.</em>
-          </h1>
-          <p>
-            Du devis à la comptabilité, retrouvez vos factures, vos règlements
-            et vos dépenses en FCFA dans un seul espace.
-          </p>
-          <div class="actions">
-            <a
-              class="button white-button"
-              href="https://app.digicsn.com/#inscription"
-              >Créer mon espace <span aria-hidden="true">↗</span></a
-            >
-            <a class="button glass-button" href="#produit"
-              >Voir le produit <span aria-hidden="true">↓</span></a
-            >
-          </div>
-        </div>
-        <div class="hero-visual">
-          <div class="hero-frame" aria-hidden="true"></div>
-          <div
-            class="custom-hero-phone"
-            aria-label="Aperçu des factures de l’entité de démonstration"
-          >
-            <div class="phone-screen">
-              <div class="phone-speaker" aria-hidden="true"></div>
-              <div class="phone-brand">
-                <img
-                  src="assets/icon.webp"
-                  alt=""
-                  width="29"
-                  height="29"
-                /><span>DigiCSN<small>Entité Démo</small></span>
-              </div>
-              <p class="phone-label">Solde à encaisser</p>
-              <strong class="phone-total">1 379 160 <small>FCFA</small></strong>
-              <p class="phone-caption">2 factures émises dans l’espace démo</p>
-              <div class="phone-invoice">
-                <div>Facture démo<small>Émise</small></div>
-                <strong>1 202 160 F</strong>
-              </div>
-              <div class="phone-invoice">
-                <div>Facture démo<small>Émise</small></div>
-                <strong>177 000 F</strong>
-              </div>
-              <div class="phone-footer">
-                <span>Factures</span><span>Trésorerie</span>
-              </div>
-            </div>
-          </div>
-          <div class="custom-toast">
-            <img src="assets/icon.webp" alt="" width="29" height="29" />
-            <div>
-              <strong>Factures en FCFA</strong
-              ><small>Données de l’entité démo</small>
-            </div>
-          </div>
-        </div>
-      </section>
+<!DOCTYPE html>
+<html lang="fr" data-demo="banking-1">
+    <head>
+        <meta charset="UTF-8">
+        <script async src="framo/js/entrance.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>DigiCSN — Facturation et gestion en FCFA</title>
+        <meta name="description" content="Factures, dépenses, stocks et comptabilité en FCFA pour les entreprises au Sénégal.">
+        <meta name="theme-color" content="#f7f5ff">
+        <link rel="canonical" href="https://digicsn.com/">
+        <link rel="icon" href="assets/icon.webp" type="image/webp">
 
-      <div class="shell proof" aria-label="Fonctionnalités de DigiCSN">
-        <span>Factures PDF</span><span>Suivi des règlements</span
-        ><span>Accès par rôle</span><span>Exports CSV</span>
-      </div>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="framo/css/icons.css">
+        <link rel="stylesheet" href="framo/css/app.css">
+        <link rel="stylesheet" href="framo/css/vendor.css">
+        <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@300..700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" data-theme-fonts>
+        <link rel="stylesheet" href="framo/css/demos/demo-banking-1.css">
+        <link rel="stylesheet" href="framo/css/themes/demo-banking-1.css" data-theme-file>
+        <link rel="stylesheet" href="style.css?v=framo-original-1">
+    </head>
+    <body>
+<a class="digicsn-skip" href="#main">Aller au contenu</a>
 
-      <section id="produit" class="shell section">
-        <header class="section-intro" data-reveal>
-          <p class="eyebrow">APERÇU INTERACTIF</p>
-          <h2>Une facture, <em>trois étapes.</em></h2>
-          <p>
-            Explorez le parcours de facturation avec un document de l’entité
-            démo.
-          </p>
+        <header class="site-header header-inline-menu header-menu-glass" data-header>
+
+            <nav class="navbar" role="navigation" aria-label="Navigation principale">
+                <div class="navbar-inner container">
+
+                    <a href="/" class="brand">
+
+                        <img class="brand-logo digicsn-logo" src="assets/logo.webp" alt="DigiCSN" width="154" height="36">
+
+                    </a>
+
+                    <ul class="nav-links" role="list">
+
+                        <li>
+                            <a href="#bk-hero" class="nav-link active">Accueil</a>
+                        </li>
+
+                        <li>
+                            <a href="#bk-app" class="nav-link">Tableau de bord</a>
+                        </li>
+
+                        <li>
+                            <a href="#bk-spend" class="nav-link">Équipe</a>
+                        </li>
+
+                        <li>
+                            <a href="#bk-paid" class="nav-link">Règlements</a>
+                        </li>
+
+                        <li>
+                            <a href="#bk-plans" class="nav-link">Modules</a>
+                        </li>
+
+                        <li class="nav-cascade">
+                            <button class="nav-link">
+                                DigiCSN
+                                <i class="ph ph-caret-down transition-transform duration-200"></i>
+                            </button>
+                            <div class="cascade-panel custom-menu">
+                                <a href="#bk-stories" class="cascade-item custom-menu-row" data-caption="Découvrir les usages">
+                                    <span class="custom-menu-icon" aria-hidden="true"><i class="ph ph-buildings"></i></span>
+                                    <span class="custom-menu-title">Cas d’usage</span>
+                                </a>
+                                <a href="#bk-integrations" class="cascade-item custom-menu-row" data-caption="Découvrir les modules">
+                                    <span class="custom-menu-icon" aria-hidden="true"><i class="ph ph-briefcase"></i></span>
+                                    <span class="custom-menu-title">Modules</span>
+                                </a>
+                                <a href="#bk-security" class="cascade-item custom-menu-row" data-caption="Vos rôles et accès">
+                                    <span class="custom-menu-icon" aria-hidden="true"><i class="ph ph-shield-check"></i></span>
+                                    <span class="custom-menu-title">Sécurité</span>
+                                </a>
+                                <p class="custom-menu-foot"><i class="ph ph-lock-key text-[1rem] text-(--custom-accent)" aria-hidden="true"></i>Accès par rôle et par document</p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <a href="#bk-help" class="nav-link">Aide</a>
+                        </li>
+
+                    </ul>
+
+                    <div class="nav-actions">
+
+                        <div class="nav-meta">
+
+                        </div>
+
+                        <a href="https://app.digicsn.com/" class="btn btn-ghost custom-nav-login text-text max-lg:hidden">Se connecter</a>
+                        <a href="https://app.digicsn.com/#inscription" class="btn btn-primary custom-nav-action max-[30rem]:hidden">Créer un espace</a>
+
+                        <button class="hamburger" data-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Ouvrir la navigation">
+
+                            <span class="nav-toggle-label" aria-hidden="true">Menu</span>
+
+                            <i class="ph ph-list text-xl nav-toggle-open" aria-hidden="true"></i>
+                            <i class="ph ph-x text-xl nav-toggle-close" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+                <div id="mobile-nav" class="mobile-nav" data-mobile-nav data-lenis-prevent role="dialog" aria-modal="true" aria-label="Navigation mobile">
+
+                    <div class="nav-panel-menu">
+
+                        <div data-mobile-links></div>
+
+                        <div class="nav-panel-cta custom-panel-cta grid gap-2.5 mt-6">
+                            <a href="https://app.digicsn.com/#inscription" class="btn btn-primary">Créer un espace</a>
+                            <a href="https://app.digicsn.com/" class="btn btn-glass">Se connecter</a>
+                            <p class="custom-panel-note">Facturation et gestion d’entreprise en FCFA.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </nav>
+
         </header>
-        <div class="product-stage" data-reveal>
-          <div
-            class="product-tabs"
-            role="tablist"
-            aria-label="Parcours de facturation"
-          >
-            <button
-              type="button"
-              id="tab-invoice"
-              role="tab"
-              aria-selected="true"
-              aria-controls="product-preview"
-              data-step="invoice"
-            >
-              Facturer
-            </button>
-            <button
-              type="button"
-              id="tab-review"
-              role="tab"
-              aria-selected="false"
-              aria-controls="product-preview"
-              tabindex="-1"
-              data-step="review"
-            >
-              Valider
-            </button>
-            <button
-              type="button"
-              id="tab-payment"
-              role="tab"
-              aria-selected="false"
-              aria-controls="product-preview"
-              tabindex="-1"
-              data-step="payment"
-            >
-              Encaisser
-            </button>
-          </div>
-          <div
-            class="product-preview"
-            id="product-preview"
-            role="tabpanel"
-            tabindex="0"
-            aria-labelledby="tab-invoice"
-          >
-            <div class="product-copy">
-              <h3 id="step-title">Préparez votre facture.</h3>
-              <p id="step-text">
-                Choisissez votre client, ajoutez vos prestations et vérifiez le
-                total en FCFA.
-              </p>
-            </div>
-            <div class="example-doc">
-              <div class="example-top">
-                <strong>Facture démo</strong
-                ><span class="status demo-tag">Simulation</span>
-              </div>
-              <div class="example-row">
-                <span>Montant TTC</span><strong>177 000 FCFA</strong>
-              </div>
-              <div class="example-row">
-                <span id="step-action">Prête à soumettre</span
-                ><span id="step-status" class="status draft">Brouillon</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section
-        id="facturation"
-        class="shell section feature-grid"
-        aria-labelledby="billing-title"
-      >
-        <div class="feature-art" data-reveal>
-          <div class="feature-sheet">
-            <p class="eyebrow">ENTITÉ DÉMO</p>
-            <div class="example-top">
-              <strong>Facture</strong><span class="status pending">Émise</span>
-            </div>
-            <div class="example-row">
-              <span>Total TTC</span><strong>1 202 160 FCFA</strong>
-            </div>
-            <div class="example-row">
-              <span>Règlements enregistrés</span><strong>0 FCFA</strong>
-            </div>
-            <div class="example-row sheet-total">
-              <span>Reste à encaisser</span><strong>1 202 160 FCFA</strong>
-            </div>
-          </div>
-        </div>
-        <div class="feature-copy" data-reveal>
-          <p class="eyebrow">FACTURATION ET RÈGLEMENTS</p>
-          <h2>Du devis au <em>suivi du paiement.</em></h2>
-          <ul class="ticks">
-            <li>Transformez un devis accepté en facture.</li>
-            <li>Téléchargez vos devis et factures en PDF.</li>
-            <li>Enregistrez les paiements et consultez les échéances.</li>
-          </ul>
-          <a class="text-link" href="https://app.digicsn.com/"
-            >Ouvrir l’application <span aria-hidden="true">↗</span></a
-          >
-        </div>
-      </section>
+        <main id="main">
 
-      <section class="shell section modules" aria-labelledby="modules-title">
-        <header class="section-intro" data-reveal>
-          <p class="eyebrow">GESTION D’ENTREPRISE</p>
-          <h2 id="modules-title">Retrouvez <em>toute votre activité.</em></h2>
-        </header>
-        <div class="tile-grid">
-          <article data-reveal>
-            <span class="tile-icon" aria-hidden="true">↙</span>
-            <h3>Achats et dépenses</h3>
-            <p>
-              Consignez vos factures fournisseurs, vos frais et leurs
-              règlements.
-            </p>
-          </article>
-          <article data-reveal>
-            <span class="tile-icon" aria-hidden="true">▦</span>
-            <h3>Catalogue et stock</h3>
-            <p>
-              Gérez produits, services, quantités disponibles et mouvements.
-            </p>
-          </article>
-          <article data-reveal>
-            <span class="tile-icon" aria-hidden="true">≋</span>
-            <h3>Comptabilité</h3>
-            <p>
-              Consultez le journal, le grand livre et la balance. Exportez vos
-              états de gestion en CSV.
-            </p>
-          </article>
-        </div>
-      </section>
+            <section id="bk-hero" class="custom-section custom-hero pt-[clamp(0.5rem,1vw,1rem)]" aria-labelledby="bk-hero-title">
+                <div class="container">
+                    <div class="custom-stage py-[clamp(2rem,1rem_+_3.4vw,4.5rem)] px-(--custom-stage-x) max-lg:pb-[clamp(3.5rem,10vw,5rem)]">
+                        <svg class="custom-flow custom-hero-flow inset-0 -z-1 size-full overflow-clip text-white" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                            <path class="custom-flow-path" d="M-20 520C220 500 330 610 560 560S860 300 1220 330" />
+                            <path class="custom-flow-path" d="M-20 580C260 560 420 660 640 600S940 420 1220 440" />
+                            <circle class="custom-flow-dot" r="3" style="--custom-flow-path: path('M-20 520C220 500 330 610 560 560S860 300 1220 330')" />
+                            <circle class="custom-flow-dot" r="3" style="--custom-flow-path: path('M-20 580C260 560 420 660 640 600S940 420 1220 440'); --custom-flow-delay: -4s" />
+                        </svg>
 
-      <section
-        id="equipe"
-        class="shell team custom-stage"
-        aria-labelledby="team-title"
-        data-reveal
-      >
-        <div>
-          <p class="eyebrow">ÉQUIPE ET ACCÈS</p>
-          <h2 id="team-title">Chacun intervient <em>au bon moment.</em></h2>
-          <p>
-            Invitez vos collaborateurs et définissez leurs rôles, leurs
-            établissements et leurs accès aux documents.
-          </p>
-        </div>
-        <ol>
-          <li><span>01</span> L’équipe prépare la facture</li>
-          <li><span>02</span> Le responsable valide</li>
-          <li><span>03</span> La comptabilité suit le règlement</li>
-        </ol>
-      </section>
+                        <div class="grid gap-[clamp(3rem,6vw,4rem)] lg:gap-[clamp(2rem,4vw,4rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+                            <div class="grid justify-items-start content-center">
+                                <p class="custom-hero-chip max-md:items-start max-md:rounded-lg max-md:text-balance" data-anim="fade-up"><span class="custom-hero-chip-dot w-2 aspect-square bg-(--custom-accent) max-md:mt-[0.45em] max-md:flex-none" aria-hidden="true"></span>Facturation en FCFA · Sénégal</p>
+                                <h1 id="bk-hero-title" class="custom-hero-title text-[clamp(2.75rem,0.9rem_+_4.2vw,5.75rem)] text-balance leading-[1.02] tracking-[-0.045em]" data-anim="fade-up" data-anim-delay="100" data-anim-duration="1100">Facturez. Suivez. <span>Gardez le cap.</span></h1>
+                                <p class="custom-hero-lead max-w-124 mt-7 text-[clamp(1.0625rem,1rem_+_0.3vw,1.25rem)] leading-[1.6] text-pretty" data-anim="fade-up" data-anim-delay="220">Du devis à la comptabilité, gérez vos factures, vos règlements et vos dépenses dans un seul espace.</p>
+                                <div class="flex flex-wrap gap-3 mt-9" data-anim="fade-up" data-anim-delay="320">
+                                    <a href="https://app.digicsn.com/#inscription" class="btn btn-light btn-lg">Créer un espace</a>
+                                    <a href="#bk-app" class="btn btn-glass btn-lg">Voir le produit</a>
+                                </div>
+                                <div class="custom-hero-rating flex items-center gap-3.5 mt-10" data-anim="fade-up" data-anim-delay="420"><img src="assets/icon.webp" width="32" height="32" alt=""><p>Facturation · Trésorerie · Comptabilité</p></div>
+                            </div>
 
-      <section id="faq" class="shell section faq" aria-labelledby="faq-title">
-        <div>
-          <p class="eyebrow">QUESTIONS COURANTES</p>
-          <h2 id="faq-title">Avant de <em>commencer.</em></h2>
-        </div>
-        <div>
-          <details>
-            <summary>À qui s’adresse DigiCSN ?</summary>
-            <p>
-              Aux entreprises au Sénégal qui veulent gérer leur facturation,
-              leurs dépenses et leur comptabilité en FCFA.
-            </p>
-          </details>
-          <details>
-            <summary>Puis-je télécharger mes factures ?</summary>
-            <p>
-              Oui. Téléchargez vos devis et factures en PDF depuis votre espace.
-            </p>
-          </details>
-          <details>
-            <summary>Puis-je limiter l’accès à certaines factures ?</summary>
-            <p>
-              Oui. Le propriétaire peut limiter l’accès selon le rôle,
-              l’établissement et le document.
-            </p>
-          </details>
-          <details>
-            <summary>Où consulter mon abonnement ?</summary>
-            <p>Ouvrez la rubrique Abonnement dans votre espace DigiCSN.</p>
-          </details>
-        </div>
-      </section>
-      <section class="shell closing custom-stage" data-reveal>
-        <h2>Prêt à créer <em>votre espace ?</em></h2>
-        <a
-          class="button white-button"
-          href="https://app.digicsn.com/#inscription"
-          >Commencer <span aria-hidden="true">↗</span></a
-        >
-      </section>
-    </main>
-    <footer class="shell footer">
-      <a class="brand" href="/"
-        ><img src="assets/icon.webp" alt="" width="33" height="33" />DigiCSN</a
-      >
-      <p>Facturation et gestion d’entreprise au Sénégal.</p>
-      <a href="https://app.digicsn.com/">Accéder à l’application ↗</a>
-    </footer>
-  </body>
+                            <div class="relative @container w-[min(100%,36rem)] justify-self-center aspect-[1/1.02] lg:w-full lg:justify-self-end">
+                                <div class="custom-hero-frame absolute w-[70cqi] overflow-clip rounded-(--custom-radius-tile) max-md:w-[76cqi]" data-anim="fade" data-anim-delay="150" data-anim-duration="1200" style="--custom-hero-pos: 60% 30%">
+                                    <img class="size-full object-cover object-[var(--custom-hero-pos,50%_50%)]" src="assets/owner.webp" alt="Illustration d’une entrepreneuse utilisant un ordinateur" width="960" height="1200" fetchpriority="high" decoding="async">
+                                </div>
+
+                                <div class="custom-toast-stack custom-hero-toasts absolute z-4 justify-items-end">
+                                    <div class="custom-toast w-[max-content] whitespace-nowrap max-md:gap-2.5 max-md:py-2 max-md:pr-4.5 max-md:pl-2" data-anim="fade-left" data-anim-delay="900">
+                                        <span class="custom-toast-icon max-md:w-9" aria-hidden="true">D</span>
+                                        <p class="custom-toast-body"><span class="custom-toast-title">Facture émise</span><span class="custom-toast-line max-md:hidden">Entité Démo</span></p>
+                                        <p class="custom-toast-side"><span class="custom-toast-amount">1 202 160 F</span><span class="custom-toast-time">FCFA</span></p>
+                                    </div>
+                                    <div class="custom-toast w-[max-content] whitespace-nowrap max-md:gap-2.5 max-md:py-2 max-md:pr-4.5 max-md:pl-2" data-anim="fade-left" data-anim-delay="1250">
+                                        <span class="custom-toast-icon custom-toast-icon--accent max-md:w-9" aria-hidden="true"><i class="ph ph-receipt"></i></span>
+                                        <p class="custom-toast-body"><span class="custom-toast-title">Facture émise</span><span class="custom-toast-line max-md:hidden">Entité Démo</span></p>
+                                        <p class="custom-toast-side"><span class="custom-toast-amount">177 000 F</span><span class="custom-toast-time">FCFA</span></p>
+                                    </div>
+                                </div>
+
+                                <div class="custom-hero-phone absolute z-3 w-[47cqi] max-md:w-[48cqi]" data-anim="fade-up" data-anim-delay="450" data-anim-duration="1100">
+                                    <div class="custom-phone">
+                                        <div class="custom-phone-screen">
+                                            <div class="custom-app">
+                                                <div class="custom-app-status" aria-hidden="true"><span>9:41</span><span class="custom-phone-island"></span><span><i class="ph-fill ph-cell-signal-full"></i><i class="ph ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>
+                                                <div class="custom-app-bar">
+                                                    <span class="custom-app-avatar" aria-hidden="true">D</span>
+                                                    <p><span class="custom-app-label">Tableau de bord</span>Entité Démo</p>
+                                                    <i class="ph ph-bell-simple" aria-hidden="true"></i>
+                                                </div>
+                                                <p class="custom-app-label">À encaisser</p>
+                                                <p class="custom-app-balance">1 379 160<span> F</span></p>
+                                                <p class="custom-app-delta"><i class="ph ph-arrow-down-left" aria-hidden="true"></i>2 factures émises</p>
+                                                <div class="custom-app-actions" aria-hidden="true">
+                                                    <span><i class="ph ph-paper-plane-tilt"></i>Règlements</span>
+                                                    <span><i class="ph ph-hand-coins"></i>Devis</span>
+                                                    <span><i class="ph ph-users-three"></i>Équipe</span>
+                                                </div>
+                                                <div class="custom-app-meter" style="--custom-meter: 100%">
+                                                    <p><span>Factures émises</span><strong>1 379 160 F</strong></p>
+                                                    <span class="custom-app-meter-bar" aria-hidden="true"><span></span></span>
+                                                    <p class="custom-app-meter-note">2 factures à encaisser</p>
+                                                </div>
+                                                <ul class="custom-app-list">
+                                                    <li><span class="custom-app-dot" aria-hidden="true">F</span><span>Entité Démo<small>Facture émise</small></span><strong class="is-in">1 202 160 F</strong></li>
+                                                    <li><span class="custom-app-dot" aria-hidden="true">R</span><span>Règlements<small>Espace démo</small></span><strong>0 F</strong></li>
+                                                    <li><span class="custom-app-dot" aria-hidden="true">F</span><span>Entité Démo<small>Espace démo</small></span><strong class="is-in">177 000 F</strong></li>
+                                                </ul>
+                                                <div class="custom-hero-pot">
+                                                    <span class="custom-hero-pot-icon grid place-items-center w-[2.5em] aspect-square text-[1.05em]" aria-hidden="true"><i class="ph ph-chart-line"></i></span>
+                                                    <p class="grid font-heading font-semibold tabular-nums"><span class="custom-app-label">Total à encaisser</span>1 379 160 F</p>
+                                                    <span class="custom-hero-pot-chip py-[0.3em] px-[0.6em] text-[0.85em] font-semibold">FCFA</span>
+                                                </div>
+                                                <div class="custom-app-tabs" aria-hidden="true"><i class="ph-fill ph-house-simple is-on"></i><i class="ph ph-users-three"></i><i class="ph ph-receipt"></i><i class="ph ph-chart-pie-slice"></i></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="custom-hero-card absolute z-2 w-[42cqi] max-md:w-[50cqi]" data-anim="fade-up" data-anim-delay="650" aria-hidden="true">
+                                    <div class="custom-card">
+                                        <span class="custom-card-brand">DigiCSN</span>
+
+                                        <span class="custom-card-number">Facturation</span>
+                                        <span class="custom-card-label">Gestion</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="custom-small mt-6 px-(--custom-stage-x)">Les montants affichés proviennent de l’entité de démonstration. Les noms et références des clients sont masqués.</p>
+                </div>
+            </section>
+
+            <section id="bk-proof" class="custom-section" aria-label="Entité Démo en chiffres">
+                <div class="container">
+                    <dl class="custom-proof-figures">
+                        <div class="custom-proof-item" data-anim="fade-up">
+                            <dt class="text-[1rem] text-soft">Factures émises</dt>
+                            <dd class="custom-figure custom-figure--sm"><span data-counter="2">2</span></dd>
+                        </div>
+                        <div class="custom-proof-item" data-anim="fade-up" data-anim-delay="100">
+                            <dt class="text-[1rem] text-soft">Solde à encaisser</dt>
+                            <dd class="custom-figure custom-figure--sm"><span>1 379 160</span><span class="custom-figure-unit"> FCFA</span></dd>
+                        </div>
+                        <div class="custom-proof-item" data-anim="fade-up" data-anim-delay="200">
+                            <dt class="text-[1rem] text-soft">Règlements enregistrés</dt>
+                            <dd class="custom-figure custom-figure--sm"><span data-counter="0">0</span><span class="custom-figure-unit"> FCFA</span></dd>
+                        </div>
+                        <div class="custom-proof-item" data-anim="fade-up" data-anim-delay="300">
+                            <dt class="text-[1rem] text-soft">Devise de gestion</dt>
+                            <dd class="custom-figure custom-figure--sm"><span> XOF</span></dd>
+                        </div>
+                    </dl>
+                    <div class="flex flex-wrap items-center gap-y-5 gap-x-10 mt-9 px-[clamp(1rem,2.4vw,2.5rem)]" data-anim="fade-up" data-anim-delay="200">
+                        <p class="text-[0.9375rem] font-semibold text-text">Modules</p>
+                        <ul class="flex flex-1 flex-wrap items-baseline gap-y-4 gap-x-[clamp(1.5rem,3vw,2.75rem)] text-(--custom-meta)">
+                            <li class="custom-proof-mark font-serif text-[1.625rem] italic tracking-[-0.01em]">Ventes</li>
+                            <li class="custom-proof-mark text-[0.9375rem] font-bold tracking-[0.22em] uppercase">Achats</li>
+                            <li class="custom-proof-mark font-heading font-bold tracking-[-0.05em]">Dépenses</li>
+                            <li class="custom-proof-mark font-tertiary font-extrabold tracking-[-0.03em]">Comptabilité</li>
+                        </ul>
+                        <p class="text-[0.9375rem] text-(--custom-meta)">Données anonymisées de l’Entité Démo</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-app" class="custom-section" aria-labelledby="bk-app-title">
+                <div class="container">
+                    <header class="custom-head custom-head--center">
+                        <p class="eyebrow">UN SEUL ESPACE</p>
+                        <h2 id="bk-app-title" class="custom-title">Toute votre activité, <span>au même endroit.</span></h2>
+                    </header>
+
+                    <div class="custom-bento grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6 lg:gap-5">
+                        <article class="custom-bento-tile custom-bento-tile--account justify-end min-h-104 text-white md:col-span-full lg:col-[span_4]" data-anim="fade-up">
+                            <img class="absolute inset-0 -z-2 size-full object-cover object-[50%_42%]" src="assets/case-commerce.webp" alt="" width="2000" height="1125" loading="lazy" decoding="async">
+                            <div class="custom-bento-copy grid gap-2">
+                                <h3 class="custom-bento-title text-white">Tableau de bord</h3>
+                                <p>Consultez les ventes, les encaissements, les dépenses et les factures en retard.</p>
+                            </div>
+                            <div class="custom-bento-details absolute flex items-center gap-5 py-3.5 pr-3.5 pl-5 rounded-lg bg-(--custom-card-bg) text-text max-[30rem]:gap-4" aria-label="Indicateurs de démonstration">
+                                <p class="grid leading-[1.3]"><span class="text-[0.875rem]">Devise</span><strong class="font-heading text-[1.0625rem] font-semibold tabular-nums">XOF</strong></p>
+                                <p class="grid leading-[1.3]"><span class="text-[0.875rem]">Pays</span><strong class="font-heading text-[1.0625rem] font-semibold tabular-nums">Sénégal</strong></p>
+                                <span class="custom-bento-copybtn text-[0.875rem] grid place-items-center w-9 aspect-square ms-auto" aria-hidden="true"><i class="ph ph-copy"></i></span>
+                            </div>
+                        </article>
+
+                        <article class="custom-bento-tile custom-bento-tile--tint" data-anim="fade-up" data-anim-delay="100">
+                            <div class="custom-bento-copy grid gap-2">
+                                <h3 class="custom-bento-title">Équipe</h3>
+                                <p>Des rôles et des accès adaptés à chaque collaborateur.</p>
+                            </div>
+                            <div class="custom-bento-fan relative h-38 mt-auto -mb-14" aria-hidden="true">
+                                <div class="custom-card absolute w-[min(68%,15rem)]" style="--custom-card-tint: var(--custom-accent)"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Accès</span><span class="custom-card-label">Lecture</span></div>
+                                <div class="custom-card absolute w-[min(68%,15rem)]" style="--custom-card-tint: var(--custom-ink)"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Validation</span><span class="custom-card-label">Équipe</span></div>
+                                <div class="custom-card absolute w-[min(68%,15rem)]"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Facturation</span><span class="custom-card-label">Gestion</span></div>
+                            </div>
+                        </article>
+
+                        <article class="custom-bento-tile" data-anim="fade-up">
+                            <div class="custom-bento-copy grid gap-2">
+                                <h3 class="custom-bento-title">Factures</h3>
+                                <p>Créez vos devis et vos factures et téléchargez-les en PDF.</p>
+                            </div>
+                            <div class="custom-bento-invoice grid gap-1.5 mt-auto py-5 px-5.5 rounded-lg bg-base" aria-hidden="true">
+                                <p class="flex items-center justify-between text-[0.9375rem] text-(--custom-meta)"><span>Facture démo</span><span class="custom-chip "><i class="ph-bold ph-check"></i>Émise</span></p>
+                                <p class="mt-2 font-semibold">Entité Démo</p>
+                                <p class="font-heading text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.05em] tabular-nums">177 000 <span class="font-light text-(--custom-meta)">D</span></p>
+                                <p class="text-[0.9375rem] text-soft">Espace de démonstration</p>
+                            </div>
+                        </article>
+
+                        <article class="custom-bento-tile" data-anim="fade-up" data-anim-delay="100">
+                            <div class="custom-bento-copy grid gap-2">
+                                <h3 class="custom-bento-title">Dépenses</h3>
+                                <p>Enregistrez vos frais et soumettez-les au circuit de validation.</p>
+                            </div>
+                            <div class="relative h-48 mt-auto" aria-hidden="true">
+                                <div class="custom-bento-slip absolute grid gap-2 w-34 pt-4 pb-5 px-[0.9rem] rounded-[calc(0.25rem_*_var(--radius-scale))] text-[0.875rem] font-semibold">
+                                    <span>Dépense</span>
+                                    <strong class="font-heading text-[1.125rem] tabular-nums">FCFA</strong>
+                                    <span class="custom-bento-slip-lines h-9"></span>
+                                </div>
+                                <div class="custom-bento-approve">
+                                    <p class="grid text-[0.9375rem] leading-[1.35]"><strong>Dépense à vérifier</strong><span class="text-(--custom-meta)">Circuit de validation</span></p>
+                                    <span class="custom-bento-approve-btn py-[0.45rem] px-[0.9rem] rounded-full text-[0.875rem] font-semibold">Valider</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="custom-bento-tile custom-bento-tile--savings" data-anim="fade-up" data-anim-delay="200">
+                            <div class="custom-bento-copy grid gap-2">
+                                <h3 class="custom-bento-title text-white">Comptabilité</h3>
+                                <p>Consultez vos écritures et vos états de gestion.</p>
+                            </div>
+                            <p class="grid gap-1.5 mt-auto text-[1rem]"><span>Devise</span><span class="custom-figure text-[clamp(3.5rem,2.6rem_+_2.4vw,5rem)] text-white">XOF</span><span class="custom-bento-rate-post">Comptabilité en FCFA</span></p>
+                        </article>
+
+                        <article class="custom-bento-tile custom-bento-tile--tint min-h-0 md:col-span-full xl:flex-row xl:items-center xl:gap-12" data-anim="fade-up">
+                            <div class="custom-bento-copy grid gap-2 xl:flex-[0_0_22rem]">
+                                <h3 class="custom-bento-title">Modules</h3>
+                                <p>Retrouvez les pièces et rapports utiles à votre équipe.</p>
+                            </div>
+                            <ul class="custom-bento-tools grid flex-1 gap-3 md:grid-cols-3">
+                                <li><i class="ph ph-book-open-text" aria-hidden="true"></i><strong class="font-heading font-semibold tracking-[-0.02em]">Comptabilité</strong><span class="text-[0.9375rem] text-soft">Journal, balance et grand livre</span></li>
+                                <li><i class="ph ph-users-three" aria-hidden="true"></i><strong class="font-heading font-semibold tracking-[-0.02em]">Équipe</strong><span class="text-[0.9375rem] text-soft">Rôles et validations</span></li>
+                                <li><i class="ph ph-storefront" aria-hidden="true"></i><strong class="font-heading font-semibold tracking-[-0.02em]">Catalogue</strong><span class="text-[0.9375rem] text-soft">Produits, services et stocks</span></li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-paid" class="custom-section custom-feature" aria-labelledby="bk-paid-title">
+                <div class="container custom-feature-grid grid">
+                    <div class="custom-paid-visual relative @container w-[min(100%,38rem)] justify-self-center pb-[6cqi]">
+                        <div class="overflow-clip rounded-(--custom-radius-tile) bg-soft w-[78cqi] aspect-[4/5]" data-anim="fade" data-anim-duration="1200">
+                            <img class="size-full object-cover object-[40%_50%]" src="assets/case-prestations.webp" alt="" width="1400" height="1750" loading="lazy" decoding="async">
+                        </div>
+                        <div class="custom-paid-invoice absolute z-2 grid gap-[0.85em] w-[56cqi] p-[1.4em] rounded-(--custom-radius-tile) bg-(--custom-card-bg) text-text text-[clamp(0.8125rem,2.6cqi,1rem)]" data-anim="fade-up" data-anim-delay="250" aria-hidden="true">
+                            <p class="flex items-center justify-between"><span class="custom-app-label text-[0.95em] text-(--custom-meta)">Facture démo</span><span class="custom-chip text-[0.85em]">Émise</span></p>
+                            <p class="font-heading text-[1.35em] font-semibold tracking-[-0.03em]">Entité Démo</p>
+                            <ul class="grid gap-[0.45em] text-[0.95em] text-soft">
+                                <li class="flex justify-between gap-[1em] tabular-nums"><span>Total TTC</span><span>1 202 160 F</span></li>
+                                <li class="flex justify-between gap-[1em] tabular-nums"><span>Règlements</span><span>0 F</span></li>
+                            </ul>
+                            <p class="flex items-baseline justify-between pt-[0.8em] border-t border-t-(--color-border)"><span>Solde</span><strong class="font-heading text-[1.6em] font-semibold tracking-[-0.04em] tabular-nums">1 202 160 F</strong></p>
+                            <span class="custom-paid-link"><i class="ph ph-link-simple text-primary-ink"></i>Document PDF</span>
+                            <span class="custom-paid-pay p-[0.8em] rounded-full font-semibold text-center">Reste à encaisser</span>
+                        </div>
+                        <div class="custom-toast custom-paid-toast absolute z-3 w-[max-content] max-w-full max-[30rem]:top-[3cqi]" data-anim="fade-left" data-anim-delay="600" aria-hidden="true">
+                            <span class="custom-toast-icon">D</span>
+                            <p class="custom-toast-body"><span class="custom-toast-title">Facture émise</span><span class="custom-toast-line max-[30rem]:hidden">Entité Démo</span></p>
+                            <p class="custom-toast-side"><span class="custom-toast-amount">+1 202 160 F</span></p>
+                        </div>
+                    </div>
+                    <div class="grid justify-items-start">
+                        <p class="eyebrow mb-5" data-anim="fade-up">FACTURES ET RÈGLEMENTS</p>
+                        <h2 id="bk-paid-title" class="custom-title" data-anim="fade-up" data-anim-delay="100">Du devis au <span>suivi du paiement.</span></h2>
+                        <ul class="custom-ticks" data-anim="fade-up" data-anim-delay="200">
+                            <li><i class="ph-bold ph-check" aria-hidden="true"></i>Convertissez un devis accepté en facture</li>
+                            <li><i class="ph-bold ph-check" aria-hidden="true"></i>Téléchargez vos documents en PDF</li>
+                            <li><i class="ph-bold ph-check" aria-hidden="true"></i>Suivez les échéances et enregistrez les règlements</li>
+                        </ul>
+                        <a href="https://app.digicsn.com/" class="btn btn-link btn-link-dark btn-link-arrow" data-anim="fade-up" data-anim-delay="300"><span class="link-arrow" aria-hidden="true"></span>Découvrir la facturation</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-spend" class="custom-section custom-feature" aria-labelledby="bk-spend-title">
+                <div class="container custom-feature-grid grid">
+                    <div class="grid justify-items-start">
+                        <p class="eyebrow mb-5" data-anim="fade-up">ACHATS ET DÉPENSES</p>
+                        <h2 id="bk-spend-title" class="custom-title" data-anim="fade-up" data-anim-delay="100">Suivez vos dépenses, <span>impliquez votre équipe.</span></h2>
+                        <ul class="custom-ticks" data-anim="fade-up" data-anim-delay="200">
+                            <li><i class="ph-bold ph-check" aria-hidden="true"></i>Saisissez vos factures fournisseurs</li>
+                            <li><i class="ph-bold ph-check" aria-hidden="true"></i>Paramétrez les étapes de validation</li>
+                            <li><i class="ph-bold ph-check" aria-hidden="true"></i>Retrouvez les achats, dépenses et règlements</li>
+                        </ul>
+                        <a href="https://app.digicsn.com/" class="btn btn-link btn-link-dark btn-link-arrow" data-anim="fade-up" data-anim-delay="300"><span class="link-arrow" aria-hidden="true"></span>Découvrir les achats</a>
+                    </div>
+                    <div class="custom-spend-visual relative @container w-[min(100%,38rem)] justify-self-center aspect-[1/0.96]">
+                        <div class="custom-spend-photo overflow-clip rounded-(--custom-radius-tile) bg-soft absolute w-[86cqi] aspect-[5/4]" data-anim="fade" data-anim-duration="1200">
+                            <img class="size-full object-cover object-[50%_40%]" src="assets/case-equipe.webp" alt="" width="1600" height="1280" loading="lazy" decoding="async">
+                        </div>
+                        <div class="custom-spend-cards absolute z-1 w-[38cqi] aspect-[1.586]" aria-hidden="true">
+                            <div class="custom-card absolute inset-0" style="--custom-card-tint: var(--custom-accent)"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Dépenses</span><span class="custom-card-label">Équipe</span></div>
+                            <div class="custom-card absolute inset-0"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Validation</span><span class="custom-card-label">Équipe</span></div>
+                        </div>
+                        <div class="custom-spend-panel" data-anim="fade-up" data-anim-delay="250">
+                            <p class="flex justify-between mb-[1.1em]"><strong class="font-heading text-[1.15em] font-semibold tracking-[-0.02em]">Circuit de validation</strong><span class="text-(--custom-meta)">Exemple</span></p>
+                            <ul class="custom-spend-list grid gap-[1.15em]">
+                                <li style="--custom-meter: 62%">
+                                    <img src="assets/icon.webp" alt="" width="80" height="80" loading="lazy">
+                                    <p class="grid leading-[1.3]"><strong class="font-semibold">Saisie</strong><span class="text-[0.88em] text-(--custom-meta)">Collaborateur</span></p>
+                                    <p class="grid leading-[1.3] justify-items-end"><strong class="font-semibold font-heading tabular-nums">Étape 1</strong><span class="text-[0.88em] text-(--custom-meta)">Préparer</span></p>
+                                    <span class="custom-app-meter-bar col-span-full h-[0.45em]" aria-hidden="true"><span></span></span>
+                                </li>
+                                <li style="--custom-meter: 38%">
+                                    <img src="assets/icon.webp" alt="" width="80" height="80" loading="lazy">
+                                    <p class="grid leading-[1.3]"><strong class="font-semibold">Contrôle</strong><span class="text-[0.88em] text-(--custom-meta)">Comptable</span></p>
+                                    <p class="grid leading-[1.3] justify-items-end"><strong class="font-semibold font-heading tabular-nums">Étape 2</strong><span class="text-[0.88em] text-(--custom-meta)">Vérifier</span></p>
+                                    <span class="custom-app-meter-bar col-span-full h-[0.45em]" aria-hidden="true"><span></span></span>
+                                </li>
+                                <li style="--custom-meter: 86%">
+                                    <img src="assets/icon.webp" alt="" width="80" height="80" loading="lazy">
+                                    <p class="grid leading-[1.3]"><strong class="font-semibold">Décision</strong><span class="text-[0.88em] text-(--custom-meta)">Responsable</span></p>
+                                    <p class="grid leading-[1.3] justify-items-end"><strong class="font-semibold font-heading tabular-nums">Étape 3</strong><span class="text-[0.88em] text-(--custom-meta)">Valider</span></p>
+                                    <span class="custom-app-meter-bar col-span-full h-[0.45em]" aria-hidden="true"><span></span></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-fx" class="custom-section" aria-labelledby="bk-fx-title">
+                <div class="container">
+                    <div class="custom-fx-stage grid grid-cols-1 gap-10 p-[clamp(1.25rem,0.5rem_+_3.4vw,4.5rem)] rounded-(--custom-radius-stage) lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-[clamp(3rem,5vw,5rem)]">
+                        <div class="pt-[clamp(0.5rem,1vw,1rem)]">
+                            <p class="eyebrow mb-5" data-anim="fade-up">SIMULATION EN FCFA</p>
+                            <h2 id="bk-fx-title" class="custom-title" data-anim="fade-up" data-anim-delay="100">Calculez le <span>reste à encaisser.</span></h2>
+                            <p class="custom-lead mt-5" data-anim="fade-up" data-anim-delay="200">Saisissez le total et le règlement pour voir comment le solde évolue.</p>
+
+                            <form class="custom-fx max-w-132 mt-10 p-[clamp(1.125rem,0.8rem_+_1vw,1.75rem)] rounded-(--custom-radius-tile) bg-(--custom-card-bg)" data-anim="fade-up" data-anim-delay="300"
+                                x-data="{ total: 177000, paid: 0, get remaining() { return Math.max(0, Math.max(0, Number(this.total) || 0) - Math.max(0, Number(this.paid) || 0)).toLocaleString('fr-SN') } }" @submit.prevent>
+                                <label for="bk-fx-amount">Montant de la facture</label>
+                                <div class="custom-fx-field"><input id="bk-fx-amount" class="custom-fx-input" type="number" min="0" step="1" max="1000000000000" value="177000" x-model.number="total"><span class="custom-fx-cur">FCFA</span></div>
+                                <label class="block mt-4" for="bk-fx-paid">Règlement enregistré</label>
+                                <div class="custom-fx-field"><input id="bk-fx-paid" class="custom-fx-input" type="number" min="0" step="1" max="1000000000000" value="0" x-model.number="paid"><span class="custom-fx-cur">FCFA</span></div>
+                                <div class="custom-fx-compare flex flex-wrap items-center justify-between gap-2 mt-5 p-3"><strong>Reste à encaisser</strong><span><output for="bk-fx-amount bk-fx-paid" aria-live="polite" x-text="remaining">177 000</output> FCFA</span></div>
+                            </form>
+                        </div>
+
+                        <div class="relative min-h-88 overflow-clip rounded-(--custom-radius-tile)" data-anim="fade" data-anim-duration="1200">
+                            <img class="absolute inset-0 size-full object-cover object-[50%_60%]" src="assets/case-commerce.webp" alt="" width="1400" height="1867" loading="lazy" decoding="async">
+                            <div class="custom-toast custom-fx-toast absolute max-w-[calc(100%_-_2.5rem)] whitespace-nowrap" aria-hidden="true">
+                                <span class="custom-toast-icon custom-toast-icon--accent"><i class="ph ph-globe-hemisphere-east"></i></span>
+                                <p class="custom-toast-body"><span class="custom-toast-title">Facture démo</span><span class="custom-toast-line max-[30rem]:hidden">Montant TTC</span></p>
+                                <p class="custom-toast-side"><span class="custom-toast-amount">177 000 F</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-plans" class="custom-section" aria-labelledby="bk-plans-title">
+                <div class="container">
+                    <header class="custom-head custom-head--row">
+                        <h2 id="bk-plans-title" class="custom-title">Des modules pour <span>chaque activité.</span></h2>
+                        <p class="custom-lead">Retrouvez les outils de vente, d’achat, de comptabilité et de collaboration dans votre espace.</p>
+                    </header>
+
+                    <div class="custom-plans-grid grid gap-y-7 gap-x-5 pt-3 max-md:gap-4 max-md:grid-flow-col max-md:auto-cols-[84%] max-md:overflow-x-auto" data-lenis-prevent-touch tabindex="0" aria-label="Modules de DigiCSN">
+                        <article class="pricing-card custom-plan rounded-(--custom-radius-tile) pricing-card--bordered" data-anim="fade-up" data-anim-delay="0">
+                            <h3 class="pricing-plan">Facturation</h3><p class="pricing-desc mb-6">Du devis au suivi des paiements.</p>
+                            <hr class="pricing-divider"><ul class="pricing-features"><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Devis et factures PDF</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Avoirs et remboursements</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Suivi des échéances</li></ul>
+                            <div class="pricing-cta"><a href="#bk-paid" class="btn btn-outline btn-block">Découvrir</a></div>
+                        </article>
+                        <article class="pricing-card custom-plan rounded-(--custom-radius-tile) pricing-card--bordered" data-anim="fade-up" data-anim-delay="100">
+                            <h3 class="pricing-plan">Achats</h3><p class="pricing-desc mb-6">Suivez les dépenses et les fournisseurs.</p>
+                            <hr class="pricing-divider"><ul class="pricing-features"><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Factures fournisseurs</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Règlements et dépenses</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Catalogue et mouvements de stock</li></ul>
+                            <div class="pricing-cta"><a href="#bk-spend" class="btn btn-outline btn-block">Découvrir</a></div>
+                        </article>
+                        <article class="pricing-card custom-plan rounded-(--custom-radius-tile) pricing-card--filled custom-plan--featured border-transparent" data-anim="fade-up" data-anim-delay="200">
+                            <h3 class="pricing-plan text-white">Comptabilité</h3><p class="pricing-desc mb-6">Consultez et exportez vos écritures.</p>
+                            <hr class="pricing-divider"><ul class="pricing-features"><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Journal et grand livre</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Balance et états de gestion</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Export CSV</li></ul>
+                            <div class="pricing-cta"><a href="#bk-integrations" class="btn btn-light btn-block">Découvrir</a></div>
+                        </article>
+                        <article class="pricing-card custom-plan rounded-(--custom-radius-tile) pricing-card--bordered" data-anim="fade-up" data-anim-delay="300">
+                            <h3 class="pricing-plan">Équipe</h3><p class="pricing-desc mb-6">Gérez qui consulte et qui valide.</p>
+                            <hr class="pricing-divider"><ul class="pricing-features"><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Rôles personnalisables</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Permissions par document</li><li class="pricing-feature"><i class="pricing-feature-icon ph ph-check" aria-hidden="true"></i>Circuits de validation</li></ul>
+                            <div class="pricing-cta"><a href="#bk-security" class="btn btn-outline btn-block">Découvrir</a></div>
+                        </article>
+                    </div>
+                    <p class="custom-small mt-8">Consultez votre offre et les options disponibles dans la rubrique Abonnement de votre espace.</p>
+                </div>
+            </section>
+
+            <section id="bk-security" class="custom-section" aria-labelledby="bk-security-title">
+                <div class="container">
+                    <div class="custom-stage custom-stage--ink custom-security grid gap-12 pt-(--custom-security-pad) pb-0 px-(--custom-stage-x) overflow-clip lg:gap-x-[clamp(3rem,6vw,6rem)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:[align-items:end]">
+                        <svg class="custom-flow inset-0 -z-1 size-full text-white" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                            <path class="custom-flow-path" d="M-20 50C260 20 440 120 660 80S980 10 1220 50" />
+                            <path class="custom-flow-path" d="M-20 630C300 600 560 560 780 595S1040 640 1220 610" />
+                            <circle class="custom-flow-dot" r="3" style="--custom-flow-path: path('M-20 50C260 20 440 120 660 80S980 10 1220 50')" />
+                            <circle class="custom-flow-dot" r="3" style="--custom-flow-path: path('M-20 630C300 600 560 560 780 595S1040 640 1220 610'); --custom-flow-delay: -5s" />
+                        </svg>
+
+                        <div class="pb-(--custom-security-pad)">
+                            <p class="eyebrow mb-5 text-(--custom-accent)" data-anim="fade-up">Sécurité</p>
+                            <h2 id="bk-security-title" class="custom-title" data-anim="fade-up" data-anim-delay="100">Gardez la maîtrise <span>de vos accès.</span></h2>
+                            <ul class="custom-security-list grid gap-y-9 gap-x-11 mt-[clamp(2.5rem,4vw,3.5rem)] sm:grid-cols-2">
+                                <li data-anim="fade-up" data-anim-delay="150">
+                                    <i class="ph ph-fingerprint" aria-hidden="true"></i>
+                                    <h3>Double authentification</h3>
+                                    <p>Ajoutez un code de vérification lors de la connexion.</p>
+                                </li>
+                                <li data-anim="fade-up" data-anim-delay="250">
+                                    <i class="ph ph-shield-check" aria-hidden="true"></i>
+                                    <h3>Rôles et permissions</h3>
+                                    <p>Définissez qui consulte, crée et valide les documents.</p>
+                                </li>
+                                <li data-anim="fade-up" data-anim-delay="350">
+                                    <i class="ph ph-shield-check" aria-hidden="true"></i>
+                                    <h3>Historique des actions</h3>
+                                    <p>Consultez les opérations journalisées dans votre espace.</p>
+                                </li>
+                                <li data-anim="fade-up" data-anim-delay="450">
+                                    <i class="ph ph-bank" aria-hidden="true"></i>
+                                    <h3>Sessions du compte</h3>
+                                    <p>Consultez et révoquez vos sessions depuis les paramètres de sécurité.</p>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="@container justify-self-center w-[min(19.5rem,82%)] -mb-28 lg:w-[min(21rem,100%)] lg:-mb-20 lg:[align-self:end]" data-anim="fade-up" data-anim-delay="200" aria-hidden="true">
+                            <div class="custom-phone">
+                                <div class="custom-phone-screen">
+                                    <div class="custom-app">
+                                        <div class="custom-app-status"><span>9:41</span><span class="custom-phone-island"></span><span><i class="ph-fill ph-cell-signal-full"></i><i class="ph ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>
+                                        <div class="custom-app-bar">
+                                            <i class="ph ph-caret-left custom-security-back"></i>
+                                            <p>Équipe</p>
+                                            <i class="ph ph-dots-three"></i>
+                                        </div>
+                                        <div class="relative mt-[0.2em] mb-[1.5em]">
+                                            <div class="custom-card"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Facturation</span><span class="custom-card-label">Gestion</span><span class="custom-security-frost absolute inset-0 grid place-items-center z-1"><i class="ph ph-shield-check"></i></span></div>
+                                        </div>
+                                        <p class="font-heading text-[1.6em] font-semibold tracking-[-0.04em]">Sécurité du compte</p>
+                                        <p class="custom-app-label mt-[0.2em]">Paramètres personnels</p>
+                                        <ul class="custom-security-settings grid gap-[0.55em] mt-[1.3em] mb-[1.3em]">
+                                            <li><span class="flex items-center gap-[0.55em]"><i class="ph ph-shield-check text-[1.2em]"></i>Double authentification</span><span class="custom-security-switch is-on"></span></li>
+                                            <li><span class="flex items-center gap-[0.55em]"><i class="ph ph-globe-simple text-[1.2em]"></i>Sessions actives</span><span class="custom-security-switch"></span></li>
+                                            <li><span class="flex items-center gap-[0.55em]"><i class="ph ph-contactless-payment text-[1.2em]"></i>Clé de secours</span><span class="custom-security-switch"></span></li>
+                                        </ul>
+                                        <span class="custom-security-unfreeze block p-[0.95em] text-white text-[0.95em] font-semibold text-center">Gérer la sécurité</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-stories" class="custom-section" aria-labelledby="bk-stories-title">
+                <div class="container">
+                    <header class="custom-head custom-head--row">
+                        <h2 id="bk-stories-title" class="custom-title">Trois façons <span>d’utiliser DigiCSN.</span></h2>
+                        <a href="#bk-app" class="btn btn-link btn-link-dark btn-link-arrow justify-self-start"><span class="link-arrow" aria-hidden="true"></span>Explorer le produit</a>
+                    </header>
+
+                    <div class="custom-stories grid gap-y-10 gap-x-6 max-md:gap-4 max-md:grid-flow-col max-md:auto-cols-[82%] max-md:overflow-x-auto" data-lenis-prevent-touch>
+                        <figure class="custom-story grid [align-content:start]" data-anim="fade-up" style="--custom-story-pos: 50% 50%">
+                            <div class="custom-story-photo">
+                                <img class="size-full object-cover object-[var(--custom-story-pos,50%_50%)]" src="assets/case-commerce.webp" alt="" width="1200" height="1600" loading="lazy" decoding="async">
+                                <span class="custom-story-tag">Commerce</span>
+                                <span class="custom-story-figure">Facturez en FCFA</span>
+                            </div>
+                            <blockquote class="custom-story-quote">Retrouvez les factures et règlements de vos ventes dans le même espace.</blockquote>
+                            <figcaption class="text-[1rem] text-soft"><strong class="font-semibold text-text">Ventes</strong> · Entité Démo</figcaption>
+                        </figure>
+                        <figure class="custom-story grid [align-content:start]" data-anim="fade-up" data-anim-delay="120" style="--custom-story-pos: 55% 50%">
+                            <div class="custom-story-photo">
+                                <img class="size-full object-cover object-[var(--custom-story-pos,50%_50%)]" src="assets/case-prestations.webp" alt="" width="1200" height="1600" loading="lazy" decoding="async">
+                                <span class="custom-story-tag">Prestations</span>
+                                <span class="custom-story-figure">Du devis à la facture</span>
+                            </div>
+                            <blockquote class="custom-story-quote">Préparez un devis, convertissez-le et suivez le paiement.</blockquote>
+                            <figcaption class="text-[1rem] text-soft"><strong class="font-semibold text-text">Devis</strong> · Entité Démo</figcaption>
+                        </figure>
+                        <figure class="custom-story grid [align-content:start]" data-anim="fade-up" data-anim-delay="240" style="--custom-story-pos: 40% 50%">
+                            <div class="custom-story-photo">
+                                <img class="size-full object-cover object-[var(--custom-story-pos,50%_50%)]" src="assets/case-equipe.webp" alt="" width="1200" height="1600" loading="lazy" decoding="async">
+                                <span class="custom-story-tag">Équipe</span>
+                                <span class="custom-story-figure">Validez à plusieurs</span>
+                            </div>
+                            <blockquote class="custom-story-quote">Répartissez les accès et adaptez le circuit de validation à votre entreprise.</blockquote>
+                            <figcaption class="text-[1rem] text-soft"><strong class="font-semibold text-text">Validations</strong> · Collaborateurs</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-integrations" class="custom-section" aria-labelledby="bk-integrations-title">
+                <div class="container custom-orbit-grid grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
+                    <div class="grid justify-items-start">
+                        <p class="eyebrow mb-5" data-anim="fade-up">Modules</p>
+                        <h2 id="bk-integrations-title" class="custom-title" data-anim="fade-up" data-anim-delay="100">Vos outils <span>au même endroit.</span></h2>
+                        <p class="custom-lead mt-5" data-anim="fade-up" data-anim-delay="200">Reliez vos ventes, achats et écritures pour garder une vue cohérente de votre activité.</p>
+                        <ul class="custom-orbit-kinds flex flex-wrap gap-2 mt-8 mb-9" data-anim="fade-up" data-anim-delay="300">
+                            <li><i class="ph ph-book-open-text text-[1.125rem] text-primary-ink" aria-hidden="true"></i>Comptabilité</li>
+                            <li><i class="ph ph-users-three text-[1.125rem] text-primary-ink" aria-hidden="true"></i>Équipe</li>
+                            <li><i class="ph ph-storefront text-[1.125rem] text-primary-ink" aria-hidden="true"></i>Catalogue</li>
+                            <li><i class="ph ph-cash-register text-[1.125rem] text-primary-ink" aria-hidden="true"></i>Règlements</li>
+                        </ul>
+                        <a href="#bk-app" class="btn btn-link btn-link-dark btn-link-arrow" data-anim="fade-up" data-anim-delay="350"><span class="link-arrow" aria-hidden="true"></span>Voir les fonctionnalités</a>
+                    </div>
+
+                    <div class="orbit orbit--full orbit--upright orbit--path custom-orbit" style="--orbit-count: 8; --orbit-duration: 60s; --orbit-path-style: dashed" data-anim="fade" data-anim-duration="1400">
+                        <div class="orbit-track" aria-hidden="true">
+                            <div class="orbit-item" style="--i: 0"><span class="custom-orbit-tile"><i class="ph ph-book-open-text text-[2em]"></i>Journal</span></div>
+                            <div class="orbit-item" style="--i: 1"><span class="custom-orbit-tile custom-orbit-tile--accent"><i class="ph ph-users-three text-[2em]"></i>Équipe</span></div>
+                            <div class="orbit-item" style="--i: 2"><span class="custom-orbit-tile custom-orbit-tile--ink text-white"><i class="ph ph-storefront text-[2em] text-(--custom-accent)"></i>Ventes</span></div>
+                            <div class="orbit-item" style="--i: 3"><span class="custom-orbit-tile"><i class="ph ph-cash-register text-[2em]"></i>Règlements</span></div>
+                            <div class="orbit-item" style="--i: 4"><span class="custom-orbit-tile custom-orbit-tile--primary text-on-primary"><i class="ph ph-percent text-[2em] text-on-primary"></i>TVA</span></div>
+                            <div class="orbit-item" style="--i: 5"><span class="custom-orbit-tile"><i class="ph ph-package text-[2em]"></i>Stocks</span></div>
+                            <div class="orbit-item" style="--i: 6"><span class="custom-orbit-tile custom-orbit-tile--accent"><i class="ph ph-clock text-[2em]"></i>Validations</span></div>
+                            <div class="orbit-item" style="--i: 7"><span class="custom-orbit-tile custom-orbit-tile--ink text-white"><i class="ph ph-receipt text-[2em] text-(--custom-accent)"></i>Factures</span></div>
+                        </div>
+                        <div class="orbit-center custom-orbit-center grid place-items-center" aria-hidden="true">
+                            <div class="custom-card w-[76%]"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Facturation</span><span class="custom-card-label">Gestion</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-help" class="custom-section" aria-labelledby="bk-help-title">
+                <div class="container custom-help grid gap-12 lg:gap-[clamp(3.5rem,7vw,7rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+                    <div class="custom-help-visual relative aspect-[4/5] overflow-clip rounded-(--custom-radius-stage) max-lg:aspect-[4/3.6]" data-anim="fade" data-anim-duration="1200">
+                        <img class="size-full object-cover object-top" src="assets/case-equipe.webp" alt="" width="1400" height="1750" loading="lazy" decoding="async">
+                        <p class="custom-help-chip">
+                            <span class="custom-help-chip-dot flex-none w-2.5 aspect-square" aria-hidden="true"></span>
+                            <span class="grid text-[0.9375rem] text-(--custom-meta)"><strong class="font-heading text-[1rem] font-semibold text-text">Assistance DigiCSN</strong>Tickets et suivi dans l’application</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <h2 id="bk-help-title" class="custom-title" data-anim="fade-up">Besoin <span>d’aide ?</span></h2>
+                        <p class="custom-lead mt-5" data-anim="fade-up" data-anim-delay="100">Consultez les réponses courantes ou ouvrez un ticket depuis votre espace.</p>
+
+                        <div class="accordion accordion-flush accordion-pm custom-faq mt-9 border-t border-t-(--color-border)" x-data="{ open: 1 }" data-anim="fade-up" data-anim-delay="200">
+                            <div class="accordion-item pb-0 border-b border-b-(--color-border)">
+                                <h3>
+                                    <button id="bk-faq-q1" class="accordion-trigger is-open" :class="{ 'is-open': open === 1 }" @click="open = open === 1 ? null : 1" type="button" aria-controls="bk-faq-a1" aria-expanded="true" :aria-expanded="open === 1">
+                                        Comment créer mon espace ?
+                                        <span class="custom-faq-icon" aria-hidden="true"><svg class="accordion-icon size-4 text-inherit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line class="accordion-pm-vline" x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg></span>
+                                    </button>
+                                </h3>
+                                <div id="bk-faq-a1" class="accordion-body is-open" :class="{ 'is-open': open === 1 }" role="region" aria-labelledby="bk-faq-q1">
+                                    <div>
+                                        <p>Cliquez sur « Créer un espace » et renseignez votre entreprise et votre compte.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item pb-0 border-b border-b-(--color-border)">
+                                <h3>
+                                    <button id="bk-faq-q2" class="accordion-trigger" :class="{ 'is-open': open === 2 }" @click="open = open === 2 ? null : 2" type="button" aria-controls="bk-faq-a2" aria-expanded="false" :aria-expanded="open === 2">
+                                        Dans quelle devise puis-je facturer ?
+                                        <span class="custom-faq-icon" aria-hidden="true"><svg class="accordion-icon size-4 text-inherit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line class="accordion-pm-vline" x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg></span>
+                                    </button>
+                                </h3>
+                                <div id="bk-faq-a2" class="accordion-body" :class="{ 'is-open': open === 2 }" role="region" aria-labelledby="bk-faq-q2">
+                                    <div>
+                                        <p>DigiCSN utilise le franc CFA (XOF) pour la facturation et les états de gestion.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item pb-0 border-b border-b-(--color-border)">
+                                <h3>
+                                    <button id="bk-faq-q3" class="accordion-trigger" :class="{ 'is-open': open === 3 }" @click="open = open === 3 ? null : 3" type="button" aria-controls="bk-faq-a3" aria-expanded="false" :aria-expanded="open === 3">
+                                        Mon équipe et mon comptable peuvent-ils y accéder ?
+                                        <span class="custom-faq-icon" aria-hidden="true"><svg class="accordion-icon size-4 text-inherit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line class="accordion-pm-vline" x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg></span>
+                                    </button>
+                                </h3>
+                                <div id="bk-faq-a3" class="accordion-body" :class="{ 'is-open': open === 3 }" role="region" aria-labelledby="bk-faq-q3">
+                                    <div>
+                                        <p>Oui. Invitez vos collaborateurs puis choisissez leurs rôles et leurs accès.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item pb-0 border-b border-b-(--color-border)">
+                                <h3>
+                                    <button id="bk-faq-q4" class="accordion-trigger" :class="{ 'is-open': open === 4 }" @click="open = open === 4 ? null : 4" type="button" aria-controls="bk-faq-a4" aria-expanded="false" :aria-expanded="open === 4">
+                                        Puis-je télécharger mes factures ?
+                                        <span class="custom-faq-icon" aria-hidden="true"><svg class="accordion-icon size-4 text-inherit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line class="accordion-pm-vline" x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg></span>
+                                    </button>
+                                </h3>
+                                <div id="bk-faq-a4" class="accordion-body" :class="{ 'is-open': open === 4 }" role="region" aria-labelledby="bk-faq-q4">
+                                    <div>
+                                        <p>Oui. Vos devis et factures sont téléchargeables en PDF.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="https://app.digicsn.com/" class="btn btn-primary btn-lg mt-9" data-anim="fade-up" data-anim-delay="300">Accéder à l’assistance</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bk-cta" class="custom-section" aria-labelledby="bk-cta-title">
+                <div class="container">
+                    <div class="custom-stage custom-cta grid gap-10 py-[clamp(2.25rem,1rem_+_4.4vw,5rem)] px-(--custom-stage-x) overflow-clip lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+                        <svg class="custom-flow inset-0 -z-1 size-full text-white" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                            <path class="custom-flow-path" d="M-20 340C240 320 420 400 640 330S980 170 1220 210" />
+                            <circle class="custom-flow-dot" r="3" style="--custom-flow-path: path('M-20 340C240 320 420 400 640 330S980 170 1220 210')" />
+                        </svg>
+
+                        <div>
+                            <h2 id="bk-cta-title" class="custom-title" data-anim="fade-up">Créez <span>votre espace.</span></h2>
+                            <p class="custom-cta-line mt-5 text-[clamp(1.0625rem,1rem_+_0.3vw,1.25rem)]" data-anim="fade-up" data-anim-delay="100">Commencez à organiser vos clients, vos documents et votre équipe.</p>
+
+                            <div class="max-w-136 mt-9" data-anim="fade-up" data-anim-delay="200"><a class="btn btn-light btn-lg" href="https://app.digicsn.com/#inscription">Créer mon espace</a></div>
+                            <p class="custom-cta-note flex items-center gap-2 mt-1 text-[0.9375rem]"><i class="ph ph-lock-simple" aria-hidden="true"></i>L’inscription se fait dans l’application DigiCSN.</p>
+                        </div>
+
+                        <div class="relative grid place-items-center min-h-60" aria-hidden="true">
+                            <div class="custom-cta-card w-[min(23rem,82%)]" data-anim="fade-up" data-anim-delay="200">
+                                <div class="custom-card"><span class="custom-card-brand">DigiCSN</span><span class="custom-card-number">Votre espace</span><span class="custom-card-label">Gestion</span></div>
+                            </div>
+                            <div class="custom-toast custom-cta-toast absolute z-1 pe-7" data-anim="fade-left" data-anim-delay="600">
+                                <span class="custom-toast-icon">D</span>
+                                <p class="custom-toast-body"><span class="custom-toast-title">Votre espace</span><span class="custom-toast-line">Bienvenue sur DigiCSN</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer site-footer--dark footer-cta-bar custom-footer">
+
+            <div class="footer-cta-bar-strip custom-footer-strip pt-[clamp(3rem,6vw,5rem)] pb-0 border-0">
+                <div class="container">
+                    <div class="custom-footer-bar relative isolate grid gap-8 p-[clamp(2rem,1.2rem_+_3vw,3.5rem)] overflow-clip rounded-(--custom-radius-stage) lg:gap-12 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center lg:min-h-72">
+                        <div>
+                            <h2 class="max-w-[13ch] text-[clamp(2rem,1.4rem_+_2vw,3.25rem)] leading-[1.04] tracking-[-0.045em] text-white" data-anim="fade-up">DigiCSN <span>vous suit partout.</span></h2>
+                            <p class="max-w-120 mt-4 mb-7 text-[1.0625rem] leading-[1.6]" data-anim="fade-up" data-anim-delay="100">Retrouvez votre espace depuis le navigateur de votre ordinateur ou de votre téléphone.</p>
+                            <div class="flex flex-wrap gap-2.5" data-anim="fade-up" data-anim-delay="180">
+                                <a href="https://app.digicsn.com/" class="custom-footer-store"><span class="font-sans text-[0.75rem] font-medium tracking-[0] opacity-72">Depuis votre navigateur</span>Se connecter</a>
+                                <a href="https://app.digicsn.com/#inscription" class="custom-footer-store"><span class="font-sans text-[0.75rem] font-medium tracking-[0] opacity-72">Pour votre entreprise</span>Créer un espace</a>
+                            </div>
+                        </div>
+
+                        <div class="custom-footer-scan hidden md:flex lg:flex-col lg:text-center" data-anim="fade-up" data-anim-delay="240">
+                            <span class="custom-footer-qr digicsn-footer-mark" aria-hidden="true"><img src="assets/icon.webp" width="75" height="75" alt=""></span>
+                            <p class="grid font-heading text-[1rem] font-semibold text-white">DigiCSN<span class="font-sans text-[0.9375rem] font-normal">Application web</span></p>
+                        </div>
+
+                        <div class="custom-footer-app grid grid-cols-[auto_minmax(0,1fr)] items-center gap-y-1.5 gap-x-4 lg:grid-cols-[auto] lg:justify-items-center lg:text-center lg:ps-12" data-anim="fade-up" data-anim-delay="300">
+                            <span class="custom-footer-appicon lg:row-[auto] lg:w-22 lg:mb-2 lg:text-[2.75rem]" aria-hidden="true">D</span>
+                            <p class="custom-footer-appname grid font-heading text-[1.0625rem] font-semibold text-white">DigiCSN<span class="font-sans text-[0.9375rem] font-normal">Facturation · Comptabilité</span></p>
+                            <p class="custom-footer-apprating">Sénégal · XOF / FCFA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-main pt-[clamp(3.5rem,6vw,5rem)] pb-10">
+                <div class="container">
+                    <div class="grid grid-cols-2 gap-y-10 gap-x-8 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
+
+                        <div class="col-span-full grid [align-content:start] gap-5 lg:col-[auto]">
+                            <a href="/" class="brand">
+
+                                <img class="brand-logo digicsn-logo" src="assets/logo.webp" alt="DigiCSN" width="154" height="36">
+
+                            </a>
+                            <p class="footer-detail max-w-[30ch]">Facturation et gestion pour les entreprises au Sénégal.</p>
+
+                        </div>
+
+                        <div>
+                            <h2 class="footer-col-title text-[1rem]">Produit</h2>
+                            <ul class="footer-links">
+                                <li><a href="#bk-app">Tableau de bord</a></li>
+                                <li><a href="#bk-spend">Équipe</a></li>
+                                <li><a href="#bk-paid">Règlements</a></li>
+                                <li><a href="#bk-plans">Modules</a></li>
+                                <li><a href="https://app.digicsn.com/#inscription">Créer un espace</a></li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h2 class="footer-col-title text-[1rem]">Vos opérations</h2>
+                            <ul class="footer-links">
+                                <li><a href="#bk-app">Indépendants</a></li>
+                                <li><a href="#bk-app">Petites entreprises</a></li>
+                                <li><a href="#bk-app">Jeunes entreprises</a></li>
+                                <li><a href="#bk-app">Catalogue</a></li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h2 class="footer-col-title text-[1rem]">DigiCSN</h2>
+                            <ul class="footer-links">
+                                <li><a href="#bk-stories">Cas d’usage</a></li>
+                                <li><a href="#bk-integrations">Modules</a></li>
+                                <li><a href="#bk-security">Sécurité</a></li>
+                                <li><a href="#bk-app">Gestion</a></li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h2 class="footer-col-title text-[1rem]">Aide</h2>
+                            <ul class="footer-links">
+                                <li><a href="#bk-help">Questions fréquentes</a></li>
+                                <li><a href="https://app.digicsn.com/">Assistance</a></li>
+                                <li><a href="#bk-security">Sécurité du compte</a></li>
+                                <li><a href="https://app.digicsn.com/">Ouvrir l’application</a></li>
+                            </ul>
+                        </div>
+
+                    </div>
+
+                    <div class="grid gap-2.5 mt-[clamp(3rem,5vw,4rem)] pt-8 border-t border-t-(--footer-rule)">
+                        <h2 class="font-sans text-[0.9375rem] font-semibold tracking-[0] text-(--footer-title)">À propos de DigiCSN</h2>
+<p class="max-w-288 text-[0.9375rem] leading-[1.6] text-(--footer-body)">DigiCSN est une application de facturation et de gestion d’entreprise en FCFA, accessible depuis votre navigateur.</p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="container footer-bottom-inner">
+                    <span>&copy; 2026 DigiCSN</span>
+                    <ul class="footer-nav" role="list">
+                        <li><a href="#bk-app">Sécurité</a></li>
+                        <li><a href="#bk-app">Le produit</a></li>
+                        <li><a href="#bk-plans">Modules</a></li>
+                        <li><a href="#bk-app">Assistance</a></li>
+                    </ul>
+                </div>
+            </div>
+
+        </footer>
+
+        <button data-back-top aria-label="Retour en haut" class="back-to-top fixed bottom-8 right-8 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer border-0 text-white bg-primary shadow-token-lg z-sticky">
+            <i class="ph ph-arrow-up"></i>
+        </button>
+
+        <script defer src="framo/js/vendor.js"></script>
+        <script defer src="framo/js/main.js"></script>
+    </body>
 </html>
