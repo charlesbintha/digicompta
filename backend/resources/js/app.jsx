@@ -62,6 +62,8 @@ import {
     CommunicationsPanel,
     NotificationsPanel,
     PlatformPanel,
+    Feedback,
+    useModule,
     EditRecord,
     ExpenseActions,
 } from "./Modules";
@@ -828,6 +830,34 @@ function Dashboard({ data, session, open, navigate, can }) {
     </>
   );
 }
+function PlatformAccess({ saved, navigate }) {
+    const security = useModule("/security");
+
+    if (!security.data) return <Feedback m={security} />;
+
+    if (!security.data.two_factor_enabled) {
+        return (
+            <section className="panel settings-card">
+                <h2>Activez la double authentification</h2>
+                <p>
+                    Votre compte a le rôle Super administrateur. Pour accéder
+                    aux outils de la plateforme, configurez la double
+                    authentification dans Sécurité du compte.
+                </p>
+                <button
+                    type="button"
+                    className="button primary"
+                    onClick={() => navigate("security")}
+                >
+                    <ShieldCheck size={18} /> Ouvrir Sécurité du compte
+                </button>
+            </section>
+        );
+    }
+
+    return <PlatformPanel saved={saved} />;
+}
+
 function App() {
     const [listPage, setListPage] = useState(1),
         [listBusy, setListBusy] = useState(false);
@@ -936,6 +966,7 @@ function App() {
         return () => clearTimeout(id);
     }, [success]);
     async function refresh(current = session) {
+        if (page === "admin") return;
         if (current?.company.subscription_status === "suspended") {
             setData(emptyData);
             setAccess(emptyAccess);
@@ -1306,7 +1337,9 @@ function App() {
                         <span>
                             <strong>{session.user.name}</strong>
                             <small>
-                                {session.role_name || roles[session.role]}
+                                {session.user.is_super_admin
+                                    ? "Super administrateur"
+                                    : session.role_name || roles[session.role]}
                             </small>
                         </span>
                         <LogOut size={17} />
@@ -1325,7 +1358,7 @@ function App() {
                         >
                             <Menu size={21} />
                         </button>
-                        <span>Mon entreprise</span>
+                        <span>{page === "admin" ? "Plateforme DigiCSN" : "Mon entreprise"}</span>
                         <span className="breadcrumb-slash">/</span>
                         <strong>
                             {page === "dashboard"
@@ -1347,9 +1380,9 @@ function App() {
                     </div>
                 </header>
                 <main>
-                    {expired && (
+                    {expired && page !== "admin" && page !== "security" && (
                         <div className="info-banner">
-                            Votre période d’accès a expiré. Vos données restent
+                            L’abonnement de votre entreprise a expiré. Ses données restent
                             consultables.{" "}
                             <button
                                 className="button secondary small"
@@ -1926,8 +1959,8 @@ function App() {
                             {page === "notifications" && (
                                 <NotificationsPanel navigate={navigate} />
                             )}
-                            {page === "admin" && (
-                                <PlatformPanel saved={saved} />
+                            {page === "admin" && session.user.is_super_admin && (
+                                <PlatformAccess saved={saved} navigate={navigate} />
                             )}
                         </>
                     )}
