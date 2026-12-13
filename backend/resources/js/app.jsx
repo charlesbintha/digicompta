@@ -267,7 +267,7 @@ function Auth({ onLogin }) {
                     </p>
                     <div className="auth-benefits">
                         <span>
-                            <CheckCheck /> Facturation en FCFA
+                            <CheckCheck /> Suivi des paiements
                         </span>
                         <span>
                             <ShieldCheck /> Un espace pour votre équipe
