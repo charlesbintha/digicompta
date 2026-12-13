@@ -196,7 +196,7 @@ button {
     flex-direction: column;
     gap: 5px;
 }
-.sidebar nav > button {
+.sidebar :is(nav, .module-links) > button {
     display: flex;
     align-items: center;
     gap: 11px;
@@ -209,16 +209,16 @@ button {
     font-weight: 550;
     min-height: 42px;
 }
-.sidebar nav > button:hover {
+.sidebar :is(nav, .module-links) > button:hover {
     background: #f7f9fc;
     color: #2563eb;
 }
-.sidebar nav > button.active {
+.sidebar :is(nav, .module-links) > button.active {
     background: #f7f9fc;
     color: #2563eb;
     font-weight: 700;
 }
-.sidebar nav > button.active:before {
+.sidebar :is(nav, .module-links) > button.active:before {
     content: "";
     position: absolute;
     left: 0;
@@ -2480,12 +2480,12 @@ td strong {
 .button.primary:hover {
     background: #1d4ed8;
 }
-.sidebar nav > button.active,
+.sidebar :is(nav, .module-links) > button.active,
 .filter-tabs button.active {
     color: #1d4ed8;
     background: #eff6ff;
 }
-.sidebar nav > button:hover,
+.sidebar :is(nav, .module-links) > button:hover,
 .icon-button:hover {
     background: #f1f5fd;
 }
@@ -2646,8 +2646,8 @@ td strong {
     color: #231b39;
 }
 .button.primary:hover { background: var(--brand-strong); }
-.sidebar nav > button.active, .filter-tabs button.active,
-.sidebar nav > button:hover, .icon-button:hover {
+.sidebar :is(nav, .module-links) > button.active, .filter-tabs button.active,
+.sidebar :is(nav, .module-links) > button:hover, .icon-button:hover {
     background: var(--brand-tint);
     color: var(--brand-strong);
 }
@@ -2826,4 +2826,29 @@ td strong {
     .security-enrollment {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.sidebar .module-toggle > span {
+    flex: 1;
+}
+.sidebar .module-toggle[aria-expanded="true"] .module-chevron {
+    transform: rotate(180deg);
+}
+.sidebar .module-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-left: 1px solid var(--border);
+    margin-left: 19px;
+    padding-left: 7px;
+}
+.sidebar .module-links[hidden] {
+    display: none;
+}
+.sidebar .module-links > button {
+    min-height: 36px;
+    padding-block: 8px;
+}
+.enterprise-platform-link {
+    margin-top: 12px;
 }

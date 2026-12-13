@@ -32,6 +32,7 @@ import {
     LoaderCircle,
     Check,
     CreditCard,
+    ChevronDown,
     Eye,
     Send,
     Ban,
@@ -77,33 +78,43 @@ import {
     assignableRoles,
 } from "./AccessControls";
 
-const nav = [
-    ["dashboard", "Vue d’ensemble", LayoutDashboard],
-    ["invoices", "Factures & ventes", FileText],
-    ["quotes", "Devis", FileText],
-    ["drafts", "Brouillons & archives", FileText],
-    ["credits", "Avoirs", FileText],
-    ["refunds", "Remboursements", ArrowDownLeft],
-    ["clients", "Clients", Users],
-    ["suppliers", "Fournisseurs", Truck],
-    ["products", "Produits & services", Package],
-    ["stock", "Stocks", Package],
-    ["returns", "Retours produits", Package],
-    ["purchases", "Achats fournisseurs", Truck],
-    ["expenses", "Dépenses", ShoppingBag],
-    ["accounting", "Comptabilité", BookOpen],
-    ["banking", "Banque & rapprochements", CreditCard],
-    ["reports", "États de gestion", BookOpen],
-];
-const secondaryNav = [
-    ["subscription", "Abonnement", CreditCard],
-    ["communications", "Emails", Send],
-    ["support", "Support & bugs", CircleHelp],
-    ["team", "Équipe & accès", ShieldCheck],
-    ["activity", "Journal d’activité", Activity],
-    ["settings", "Paramètres", Settings],
-    ["security", "Sécurité du compte", ShieldCheck],
-    ["workflows", "Validations", CheckCheck],
+const overview = ["dashboard", "Vue d’ensemble", LayoutDashboard];
+const enterpriseModules = [
+    ["sales", "Ventes", FileText, [
+        ["clients", "Clients", Users],
+        ["quotes", "Devis", FileText],
+        ["invoices", "Factures", FileText],
+        ["drafts", "Brouillons & archives", FileText],
+        ["credits", "Avoirs", FileText],
+        ["refunds", "Remboursements", ArrowDownLeft],
+    ]],
+    ["buying", "Achats & dépenses", ShoppingBag, [
+        ["suppliers", "Fournisseurs", Truck],
+        ["purchases", "Achats fournisseurs", Truck],
+        ["expenses", "Dépenses", ShoppingBag],
+    ]],
+    ["catalog", "Catalogue & stocks", Package, [
+        ["products", "Produits & services", Package],
+        ["stock", "Stocks", Package],
+        ["returns", "Retours produits", Package],
+    ]],
+    ["finance", "Finance", BookOpen, [
+        ["accounting", "Comptabilité", BookOpen],
+        ["banking", "Banque & rapprochements", CreditCard],
+        ["reports", "États de gestion", BookOpen],
+    ]],
+    ["team", "Équipe & paramètres", Settings, [
+        ["team", "Équipe & accès", ShieldCheck],
+        ["workflows", "Validations", CheckCheck],
+        ["activity", "Journal d’activité", Activity],
+        ["settings", "Paramètres", Settings],
+        ["security", "Sécurité du compte", ShieldCheck],
+    ]],
+    ["services", "Abonnement & support", CircleHelp, [
+        ["subscription", "Abonnement", CreditCard],
+        ["support", "Support & bugs", CircleHelp],
+        ["communications", "Emails", Send],
+    ]],
 ];
 const pagePermissions = {
     banking: "banking.read",
@@ -861,6 +872,79 @@ function PlatformAccess({ saved, navigate }) {
     return <PlatformPanel saved={saved} />;
 }
 
+function EnterpriseNavigation({ page, can, superAdmin, pending, navigate }) {
+    const [expanded, setExpanded] = useState({});
+    const activeModule = enterpriseModules.find(([, , , links]) =>
+        links.some(([id]) => id === page),
+    )?.[0];
+
+    function link([id, label, Icon]) {
+        return (
+            <button
+                key={id}
+                className={page === id ? "active" : ""}
+                aria-current={page === id ? "page" : undefined}
+                onClick={() => navigate(id)}
+            >
+                <Icon size={19} />
+                <span>{label}</span>
+                {id === "invoices" && pending > 0 && (
+                    <span className="nav-count">{pending}</span>
+                )}
+            </button>
+        );
+    }
+
+    return (
+        <>
+            {can(pagePermissions.dashboard) && (
+                <nav aria-label="Tableau de bord">{link(overview)}</nav>
+            )}
+            <span className="nav-label management-label">MODULES</span>
+            <nav aria-label="Modules de l’entreprise" className="module-navigation">
+                {enterpriseModules.map(([id, label, Icon, links]) => {
+                    const visible = links.filter(([pageId]) =>
+                        pageId === "security" ? !superAdmin : can(pagePermissions[pageId]),
+                    );
+                    if (!visible.length) return null;
+                    const open = expanded[id] ?? activeModule === id;
+                    return (
+                        <React.Fragment key={id}>
+                            <button
+                                type="button"
+                                className="module-toggle"
+                                aria-expanded={open}
+                                aria-controls={`module-links-${id}`}
+                                onClick={() => setExpanded(current => ({ ...current, [id]: !open }))}
+                            >
+                                <Icon size={19} />
+                                <span>{label}</span>
+                                <ChevronDown className="module-chevron" size={15} />
+                            </button>
+                            <div
+                                id={`module-links-${id}`}
+                                className="module-links"
+                                role="group"
+                                aria-label={label}
+                                hidden={!open}
+                            >
+                                {visible.map(link)}
+                            </div>
+                        </React.Fragment>
+                    );
+                })}
+            </nav>
+            {superAdmin && (
+                <nav aria-label="Plateforme" className="enterprise-platform-link">
+                    <button onClick={() => navigate("admin")}>
+                        <Building2 size={19} /> Super administration
+                    </button>
+                </nav>
+            )}
+        </>
+    );
+}
+
 function initialPage(session) {
     if (new URLSearchParams(window.location.search).has("wave_order")) {
         return "subscription";
@@ -1275,66 +1359,13 @@ function App() {
                             </div>
                             <Building2 size={15} />
                         </div>
-                        <span className="nav-label">VOTRE ACTIVITÉ</span>
-                        <nav>
-                            {nav
-                                .filter(
-                                    ([id]) => can(pagePermissions[id]),
-                                )
-                                .map(([id, label, Icon]) => (
-                                    <button
-                                        key={id}
-                                        className={page === id ? "active" : ""}
-                                        onClick={() => navigate(id)}
-                                    >
-                                        <Icon size={19} />
-                                        <span>{label}</span>
-                                        {id === "invoices" &&
-                                            data.invoices.filter(
-                                                (i) => i.status === "pending",
-                                            ).length > 0 && (
-                                                <span className="nav-count">
-                                                    {
-                                                        data.invoices.filter(
-                                                            (i) =>
-                                                                i.status === "pending",
-                                                        ).length
-                                                    }
-                                                </span>
-                                            )}
-                                    </button>
-                                ))}
-                        </nav>
-                        <span className="nav-label management-label">
-                            VOTRE ESPACE
-                        </span>
-                        <nav>
-                            {secondaryNav
-                                .filter(
-                                    ([id]) =>
-                                        id === "security"
-                                            ? !superAdmin
-                                            : can(pagePermissions[id]),
-                                )
-                                .map(([id, label, Icon]) => (
-                                    <button
-                                        key={id}
-                                        className={page === id ? "active" : ""}
-                                        onClick={() => navigate(id)}
-                                    >
-                                        <Icon size={19} />
-                                        {label}
-                                    </button>
-                                ))}
-                            {superAdmin && (
-                                <button
-                                    className={page === "admin" ? "active" : ""}
-                                    onClick={() => navigate("admin")}
-                                >
-                                    <Building2 size={19} /> Super administration
-                                </button>
-                            )}
-                        </nav>
+                        <EnterpriseNavigation
+                            page={page}
+                            can={can}
+                            superAdmin={superAdmin}
+                            pending={data.dashboard?.pending ?? data.invoices.filter((invoice) => invoice.status === "pending").length}
+                            navigate={navigate}
+                        />
                     </>
                 )}
                 <div className="sidebar-bottom">
