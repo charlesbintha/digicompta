@@ -1,3 +1,4 @@
+import { DocumentAccessPanel } from "./DocumentAccess";
 import { Invitations } from "./Invitations";
 import React, { useState } from "react";
 import {
@@ -74,8 +75,13 @@ export function AccessPanel({ access, team, session, can, save }) {
                     <ShieldCheck size={17} /> Rôles & permissions{" "}
                     <span>{access.roles.length}</span>
                 </button>
+                {session.role === "owner" && (
+                    <button className={tab === "documents" ? "selected" : ""} onClick={() => setTab("documents")}>
+                        <LockKeyhole size={17} /> Établissements & documents
+                    </button>
+                )}
             </div>
-            {tab === "members" ? (
+            {tab === "documents" ? <DocumentAccessPanel /> : tab === "members" ? (
                 <section className="panel">
                     <div className="table-scroll">
                         <table>

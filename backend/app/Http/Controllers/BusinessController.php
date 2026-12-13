@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DocumentAccess;
 use App\Support\DocumentWorkflow;
 use App\Support\Entitlements;
 use App\Support\InvoiceWorkflow;
@@ -41,7 +42,7 @@ class BusinessController extends Controller
                 $invoiceQuery->where(fn ($q) => $q->where('number', 'like', $term)->orWhereRaw("CAST(customer_snapshot AS $cast) LIKE ?", [$term]));
             }
         }
-        if (! $can('invoices.read') || ($paged && $scope !== 'invoices') || in_array($scope, ['security', 'activity'])) {
+        if (! $can('invoices.read') || ($paged && $scope !== 'invoices') || in_array($scope, ['security', 'activity', 'reports', 'quotes', 'purchases', 'stock'])) {
             $invoices = collect();
         } elseif ($scope === 'invoices') {
             $page = $invoiceQuery->paginate($queryData['per_page'] ?? 25);
@@ -99,7 +100,7 @@ class BusinessController extends Controller
 
                 return $page->items();
             }
-            if ($table === 'expenses' && $scope !== '') {
+            if (($table === 'expenses' && $scope !== '') || $scope === 'reports') {
                 return [];
             }
 
@@ -158,6 +159,7 @@ class BusinessController extends Controller
             if ($table === 'expenses') {
                 $company = Tenant::company($request);
                 abort_if($company->closed_through && $data['paid_at'] <= $company->closed_through, 422, 'Cette période comptable est clôturée.');
+                $data['establishment_id'] = DocumentAccess::creationEstablishment($request);
                 $data['account_code'] = Ledger::mapping($company->id)['expense'];
                 $data['approval_snapshot'] = DocumentWorkflow::forCreation($request, 'expenses', $data['amount']);
             }
@@ -214,7 +216,14 @@ class BusinessController extends Controller
                 Tenant::table($request, 'invoices')->where('id', $id)->update($values);
                 DB::table('invoice_items')->where('invoice_id', $id)->delete();
             } else {
-                $id = DB::table('invoices')->insertGetId([...$values, 'created_by' => $request->user()->id, 'created_at' => now()]);
+                $id = DB::table('invoices')->insertGetId([...$values, 'establishment_id' => $request->attributes->get('converted_quote_establishment', DocumentAccess::creationEstablishment($request)), 'created_by' => $request->user()->id, 'created_at' => now()]);
+            }
+            if ($request->attributes->get('converted_quote_restricted')) {
+                DB::table('invoices')->where('id', $id)->update(['restricted' => true]);
+                DB::table('document_access_members')->insertUsing(['company_id', 'kind', 'document_id', 'user_id'],
+                    DB::table('document_access_members')->where('company_id', $company->id)->where('kind', 'quotes')
+                        ->where('document_id', $request->attributes->get('converted_quote_id'))
+                        ->selectRaw("company_id, 'invoices', ?, user_id", [$id]));
             }
             foreach ($items as $item) {
                 DB::table('invoice_items')->insert([...$item, 'invoice_id' => $id]);

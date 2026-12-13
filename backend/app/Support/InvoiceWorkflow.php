@@ -39,7 +39,7 @@ class InvoiceWorkflow
         }
         unset($step);
         $snapshot = ['steps' => $steps, 'prevent_self_approval' => $config['prevent_self_approval'], 'distinct_approvers' => $config['distinct_approvers']];
-        $members = DB::table('memberships')->where('company_id', $invoice->company_id)->where('is_active', true)->get()
+        $members = DocumentAccess::eligibleApprovers($invoice->company_id, 'invoices', $invoice->establishment_id, $invoice->restricted ? $invoice->id : null)->get()
             ->filter(fn (object $member) => in_array('invoices.approve', Tenant::permissions($member->role, $invoice->company_id), true))
             ->filter(fn (object $member) => ! $snapshot['prevent_self_approval'] || $member->user_id !== $invoice->created_by);
         foreach (collect($steps)->countBy('role') as $role => $count) {

@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\AccessController;
 use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\AccountingReportController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CommerceController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentAccessController;
 use App\Http\Controllers\DocumentPdfController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PlatformController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\SupportController;
 use App\Http\Controllers\TreasuryController;
 use App\Http\Controllers\WaveController;
 use App\Http\Middleware\VerifySessionVersion;
+use App\Support\DocumentAccess;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +56,7 @@ Route::prefix('api/v1')->group(function () {
         Route::get('/documents/{kind}/{id}/pdf', [DocumentPdfController::class, 'download'])->whereIn('kind', ['invoices', 'quotes'])->middleware('throttle:30,1');
         Route::get('/business', [BusinessController::class, 'index']);
         Route::get('/accounting', [AccountingController::class, 'index']);
+        Route::get('/accounting/reports', [AccountingReportController::class, 'index']);
         Route::post('/accounting/accounts', [AccountingController::class, 'account']);
         Route::post('/accounting/entries', [AccountingController::class, 'entry']);
         Route::post('/accounting/entries/{id}/reverse', [AccountingController::class, 'reverse']);
@@ -105,6 +109,12 @@ Route::prefix('api/v1')->group(function () {
         Route::put('/settings', [BusinessController::class, 'settings']);
         Route::post('/members', [AccessController::class, 'member']);
         Route::put('/members/{id}', [AccessController::class, 'updateMember']);
+        Route::get('/document-access', [DocumentAccessController::class, 'index']);
+        Route::post('/document-access/establishments', [DocumentAccessController::class, 'createEstablishment']);
+        Route::put('/document-access/members/{id}', [DocumentAccessController::class, 'assignMember']);
+        Route::get('/document-access/{kind}', [DocumentAccessController::class, 'documents'])->whereIn('kind', DocumentAccess::DOCUMENTS);
+        Route::get('/document-access/{kind}/{id}', [DocumentAccessController::class, 'document'])->whereIn('kind', DocumentAccess::DOCUMENTS);
+        Route::put('/document-access/{kind}/{id}', [DocumentAccessController::class, 'updateDocument'])->whereIn('kind', DocumentAccess::DOCUMENTS);
         Route::get('/access', [AccessController::class, 'index']);
         Route::post('/roles', [AccessController::class, 'saveRole']);
         Route::put('/roles/{id}', [AccessController::class, 'saveRole']);

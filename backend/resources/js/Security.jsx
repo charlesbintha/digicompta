@@ -137,7 +137,7 @@ export function SecurityPanel() {
                                 const u = URL.createObjectURL(
                                     new Blob(
                                         [
-                                            `Digi-Compta — clé de secours personnelle\n${recovery}\n`,
+                                            `DigiCSN — clé de secours personnelle\n${recovery}\n`,
                                         ],
                                         { type: "text/plain" },
                                     ),

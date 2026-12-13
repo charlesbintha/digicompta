@@ -22,7 +22,7 @@ class DocumentWorkflow
             return null;
         }
         $steps = $amount >= $config['threshold'] ? $config['steps'] : InvoiceWorkflow::fallback()['steps'];
-        $members = DB::table('memberships')->where('company_id', $company)->where('is_active', true)->get()
+        $members = DocumentAccess::eligibleApprovers($company, $kind, DocumentAccess::creationEstablishment($request))->get()
             ->filter(fn ($m) => in_array($kind.'.approve', Tenant::permissions($m->role, $company)))
             ->filter(fn ($m) => ! $config['prevent_self_approval'] || $m->user_id !== $request->user()->id);
         foreach (collect($steps)->countBy('role') as $role => $count) {

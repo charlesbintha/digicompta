@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DocumentAccess;
 use App\Support\DocumentWorkflow;
 use App\Support\Entitlements;
 use App\Support\Inventory;
@@ -17,21 +18,70 @@ class CommerceController extends Controller
 {
     public function index(Request $r): JsonResponse
     {
-        $company = Tenant::company($r);
-        $can = fn ($p) => Tenant::allows($r, $p);
-        $quotes = $can('quotes.read') ? Tenant::table($r, 'quotes')->orderByDesc('id')->get() : collect();
-        foreach ($quotes as $q) {
-            $q->items = json_decode($q->items);
-        }
-        $purchases = $can('purchases.read') ? Tenant::table($r, 'purchases')->orderByDesc('id')->get() : collect();
-        $payments = Tenant::table($r, 'purchase_payments')->whereIn('purchase_id', $purchases->pluck('id'))->get();
-        foreach ($purchases as $p) {
-            DocumentWorkflow::present($r, 'purchases', $p);
-            $p->paid = (int) $payments->where('purchase_id', $p->id)->sum('amount');
-        }
-        $movements = $can('stock.read') ? Tenant::table($r, 'stock_movements')->orderByDesc('id')->get() : collect();
+        $data = $r->validate([
+            'scope' => 'nullable|in:quotes,purchases,credits,stock',
+            'q' => 'nullable|string|max:120',
+            'page' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+        $scope = $data['scope'] ?? null;
+        $pagination = null;
+        $load = function (string $section, string $table, string $permission, array $fields, ?array $related = null) use ($r, $scope, $data, &$pagination) {
+            if (($scope && $scope !== $section) || ! Tenant::allows($r, $permission)) {
+                return collect();
+            }
 
-        return response()->json(['quotes' => $quotes, 'purchases' => $purchases, 'purchase_payments' => $payments, 'credits' => $can('invoices.read') ? Tenant::table($r, 'credit_notes')->orderByDesc('id')->get() : [], 'movements' => $movements]);
+            $query = Tenant::table($r, $table)->orderByDesc($table.'.id');
+            if ($scope && ($data['q'] ?? '') !== '') {
+                $term = '%'.mb_strtolower($data['q']).'%';
+                $query->where(function ($filter) use ($section, $fields, $term, $related, $r, $table, $data) {
+                    foreach ($fields as $column) {
+                        $filter->orWhereRaw("LOWER($column) LIKE ?", [$term]);
+                    }
+                    if ($section === 'quotes' && preg_match('/^(?:DEV-)?([0-9]{1,18})$/i', $data['q'], $reference)) {
+                        $filter->orWhere('quotes.id', (int) $reference[1]);
+                    }
+                    if ($related) {
+                        [$relation, $key, $columns] = $related;
+                        $filter->orWhereIn($table.'.'.$key, Tenant::table($r, $relation)->select('id')
+                            ->where(function ($search) use ($columns, $term) {
+                                foreach ($columns as $column) {
+                                    $search->orWhereRaw("LOWER($column) LIKE ?", [$term]);
+                                }
+                            }));
+                    }
+                });
+            }
+            if (! $scope) {
+                return $query->get();
+            }
+
+            $page = $query->paginate($data['per_page'] ?? 25);
+            $pagination = ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()];
+
+            return collect($page->items());
+        };
+        $quotes = $load('quotes', 'quotes', 'quotes.read', ['status', 'notes'], ['contacts', 'contact_id', ['name']]);
+        foreach ($quotes as $quote) {
+            $quote->items = json_decode($quote->items);
+        }
+        $purchases = $load('purchases', 'purchases', 'purchases.read', ['reference', 'description', 'status'], ['contacts', 'supplier_id', ['name']]);
+        $payments = $purchases->isEmpty() ? collect() : Tenant::table($r, 'purchase_payments')->whereIn('purchase_id', $purchases->pluck('id'))->get();
+        $paid = $payments->groupBy('purchase_id')->map(fn ($rows) => $rows->sum('amount'));
+        foreach ($purchases as $purchase) {
+            DocumentWorkflow::present($r, 'purchases', $purchase);
+            $purchase->paid = (int) ($paid[$purchase->id] ?? 0);
+        }
+        $credits = $load('credits', 'credit_notes', 'invoices.read', ['reason'], ['invoices', 'invoice_id', ['number']]);
+        $movements = $load('stock', 'stock_movements', 'stock.read', ['reason'], ['products', 'product_id', ['name', 'sku']]);
+        $stock = $scope === 'stock' && Tenant::allows($r, 'stock.read')
+            ? Tenant::table($r, 'stock_movements')->select('product_id')->selectRaw('SUM(quantity) AS available')->groupBy('product_id')->pluck('available', 'product_id')
+            : (object) [];
+
+        return response()->json([
+            'quotes' => $quotes, 'purchases' => $purchases, 'purchase_payments' => $payments,
+            'credits' => $credits, 'movements' => $movements, 'stock' => $stock, 'pagination' => $pagination,
+        ]);
     }
 
     public function updateRecord(Request $r, string $kind, int $id): JsonResponse
@@ -65,7 +115,7 @@ class CommerceController extends Controller
         $tax = intdiv($subtotal * $d['tax_basis_points'] + 5000, 10000);
         $id = DB::transaction(function () use ($r, $d, $subtotal, $tax) {
             Entitlements::write($r);
-            $id = DB::table('quotes')->insertGetId([...$d, 'items' => json_encode($d['items']), 'company_id' => Tenant::company($r)->id, 'subtotal' => $subtotal, 'tax_amount' => $tax, 'total' => $subtotal + $tax, 'created_at' => now(), 'updated_at' => now()]);
+            $id = DB::table('quotes')->insertGetId([...$d, 'establishment_id' => DocumentAccess::creationEstablishment($r), 'items' => json_encode($d['items']), 'company_id' => Tenant::company($r)->id, 'subtotal' => $subtotal, 'tax_amount' => $tax, 'total' => $subtotal + $tax, 'created_at' => now(), 'updated_at' => now()]);
             Tenant::audit($r, 'Devis créé', 'quotes', $id);
 
             return $id;
@@ -90,6 +140,9 @@ class CommerceController extends Controller
             if ($d['action'] === 'convert') {
                 abort_unless($q->status === 'accepted', 422, 'Le devis doit être accepté.');
                 $r->merge(['contact_id' => $q->contact_id, 'issue_date' => today()->toDateString(), 'due_date' => today()->addDays(30)->toDateString(), 'tax_basis_points' => $q->tax_basis_points, 'notes' => $q->notes, 'items' => json_decode($q->items, true)]);
+                $r->attributes->set('converted_quote_establishment', $q->establishment_id);
+                $r->attributes->set('converted_quote_restricted', (bool) $q->restricted);
+                $r->attributes->set('converted_quote_id', $q->id);
                 $invoice = app(BusinessController::class)->invoice($r)->getData()->id;
                 Tenant::table($r, 'quotes')->where('id', $id)->update(['status' => 'converted', 'invoice_id' => $invoice, 'updated_at' => now()]);
                 Tenant::audit($r, 'Devis converti', 'quotes', $id);
@@ -113,7 +166,7 @@ class CommerceController extends Controller
         abort_unless(Tenant::table($r, 'contacts')->where('type', 'supplier')->where('archived', false)->find($d['supplier_id']), 422, 'Fournisseur introuvable.');
         Ledger::initialize(Tenant::company($r)->id);
         abort_unless(Tenant::table($r, 'ledger_accounts')->where('code', $d['account_code'])->exists(), 422, 'Compte de charge inconnu.');
-        abort_if(Tenant::table($r, 'purchases')->where('supplier_id', $d['supplier_id'])->where('reference', $d['reference'])->exists(), 422, 'Cette facture fournisseur est déjà enregistrée.');
+        abort_if(DB::table('purchases')->where('company_id', Tenant::company($r)->id)->where('supplier_id', $d['supplier_id'])->where('reference', $d['reference'])->exists(), 422, 'Cette facture fournisseur est déjà enregistrée.');
         $id = DB::transaction(function () use ($r, $d) {
             Entitlements::write($r);
             if (! empty($d['product_id'])) {
@@ -123,8 +176,8 @@ class CommerceController extends Controller
             }
             $company = Tenant::company($r);
             abort_if($company->closed_through && $d['issue_date'] <= $company->closed_through, 422, 'Cette période comptable est clôturée.');
-            abort_if(Tenant::table($r, 'purchases')->where('supplier_id', $d['supplier_id'])->where('reference', $d['reference'])->exists(), 422, 'Cette facture fournisseur est déjà enregistrée.');
-            $id = DB::table('purchases')->insertGetId([...$d, 'total' => $d['subtotal'] + $d['tax_amount'], 'approval_snapshot' => DocumentWorkflow::forCreation($r, 'purchases', $d['subtotal'] + $d['tax_amount']), 'company_id' => Tenant::company($r)->id, 'created_by' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+            abort_if(DB::table('purchases')->where('company_id', Tenant::company($r)->id)->where('supplier_id', $d['supplier_id'])->where('reference', $d['reference'])->exists(), 422, 'Cette facture fournisseur est déjà enregistrée.');
+            $id = DB::table('purchases')->insertGetId([...$d, 'establishment_id' => DocumentAccess::creationEstablishment($r), 'total' => $d['subtotal'] + $d['tax_amount'], 'approval_snapshot' => DocumentWorkflow::forCreation($r, 'purchases', $d['subtotal'] + $d['tax_amount']), 'company_id' => Tenant::company($r)->id, 'created_by' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
             Tenant::audit($r, 'Achat créé', 'purchases', $id);
 
             return $id;

@@ -21,6 +21,9 @@ class Entitlements
     {
         $company = DB::table('companies')->where('id', Tenant::company($r)->id)->lockForUpdate()->first();
         abort_unless(self::active($company), 403, 'Votre abonnement a expiré ou est suspendu. Consultez la rubrique Abonnement.');
+        $r->attributes->remove('document_membership');
+        $r->attributes->remove('limited_document_visibility');
+        DocumentAccess::membership($r, $company->id);
         $plan = self::plan($company);
         if ($quota === 'users' && $plan?->max_users !== null) {
             abort_if(DB::table('memberships')->where('company_id', $company->id)->where('is_active', true)->count() >= $plan->max_users, 422, 'Le quota de collaborateurs actifs est atteint.');

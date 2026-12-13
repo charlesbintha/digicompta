@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     Plus,
     RefreshCw,
@@ -100,17 +100,26 @@ export function useModule(path) {
     const [data, setData] = useState(null),
         [error, setError] = useState(""),
         [busy, setBusy] = useState(false);
+    const sequence = useRef(0);
+    const activePath = useRef(path);
+    activePath.current = path;
     async function reload() {
+        if (activePath.current !== path) return;
+        const request = ++sequence.current;
         try {
-            setData(await api(path));
-            setError("");
+            const result = await api(path);
+            if (request === sequence.current && path === activePath.current) {
+                setData(result);
+                setError("");
+            }
         } catch (e) {
-            setError(e.message);
+            if (request === sequence.current && path === activePath.current) setError(e.message);
         }
     }
     useEffect(() => {
         setData(null);
         reload();
+        return () => { sequence.current++; };
     }, [path]);
     async function act(url, body = {}, method = "POST") {
         setBusy(true);
@@ -390,7 +399,15 @@ function InvoiceLines({ v, set }) {
 }
 
 export function CommercePanel({ page, data: business, can, saved, company }) {
-    const m = useModule("/commerce"),
+    const [listPage, setListPage] = useState(1);
+    const [search, setSearch] = useState("");
+    const [term, setTerm] = useState("");
+    useEffect(() => {
+        const timer = setTimeout(() => { setTerm(search.trim()); setListPage(1); }, 250);
+        return () => clearTimeout(timer);
+    }, [search]);
+    const params = new URLSearchParams({ scope: page, page: listPage, q: term });
+    const m = useModule("/commerce?" + params),
         [form, setForm] = useState(null),
         [detail, setDetail] = useState(null);
     const d = m.data;
@@ -550,11 +567,14 @@ export function CommercePanel({ page, data: business, can, saved, company }) {
     return (
         <div className="module-stack">
             <Feedback m={m} />
+            <Field label="Rechercher dans la liste">
+                <input type="search" value={search} maxLength={120} onChange={(e) => setSearch(e.target.value)} />
+            </Field>
             {d && (
                 <>
                     {page === "quotes" && (
                         <Panel
-                            title={`${d.quotes.length} devis`}
+                            title={`${d.pagination?.total ?? 0} devis`}
                             note="Enregistrez la décision de votre client, puis convertissez le devis accepté en facture brouillon."
                             actions={
                                 can("quotes.write") &&
@@ -809,17 +829,7 @@ export function CommercePanel({ page, data: business, can, saved, company }) {
                                                 </td>
                                                 <td>{p.sku || "—"}</td>
                                                 <td className="amount">
-                                                    {d.movements
-                                                        .filter(
-                                                            (x) =>
-                                                                x.product_id ===
-                                                                p.id,
-                                                        )
-                                                        .reduce(
-                                                            (s, x) =>
-                                                                s + x.quantity,
-                                                            0,
-                                                        )}
+                                                    {d.stock[p.id] ?? 0}
                                                 </td>
                                             </tr>
                                         ))}
@@ -851,6 +861,13 @@ export function CommercePanel({ page, data: business, can, saved, company }) {
                         </>
                     )}
                 </>
+            )}
+            {d?.pagination && (
+                <div className="module-toolbar">
+                    {button("Précédent", () => setListPage(listPage - 1), listPage <= 1)}
+                    <span>Page {d.pagination.current_page} / {d.pagination.last_page} · {d.pagination.total} résultat(s)</span>
+                    {button("Suivant", () => setListPage(listPage + 1), listPage >= d.pagination.last_page)}
+                </div>
             )}
             {form && <FormDialog {...form} close={close} saved={done} />}{" "}
             {detail && (

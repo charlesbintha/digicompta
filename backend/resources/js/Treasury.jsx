@@ -515,144 +515,137 @@ export function ReportsPanel() {
         from: today().slice(0, 4) + "-01-01",
         to: today(),
     });
-    const m = useModule("/accounting?" + new URLSearchParams(period)),
-        d = m.data;
-    const charges =
-        d?.accounts
-            .filter((a) => a.code.startsWith("6"))
-            .reduce((s, a) => s + a.debit - a.credit, 0) || 0;
-    const products =
-        d?.accounts
-            .filter((a) => a.code.startsWith("7"))
-            .reduce((s, a) => s + a.credit - a.debit, 0) || 0;
-    const others =
-        d?.accounts
-            .filter((a) => a.code.startsWith("8"))
-            .reduce((s, a) => s + a.credit - a.debit, 0) || 0;
-    function download() {
-        const rows = [
-            [
-                "Compte",
-                "Intitulé",
-                "Débit XOF",
-                "Crédit XOF",
-                "Solde débiteur XOF",
-            ],
-            ...d.accounts.map((a) => [
-                a.code,
-                a.name,
-                a.debit,
-                a.credit,
-                a.debit - a.credit,
-            ]),
-        ];
-        const csv =
-            "\ufeff" +
-            rows
-                .map((row) =>
-                    row
-                        .map(
-                            (v) =>
-                                '"' +
-                                String(v)
-                                    .replace(/^[=+@-]/, "'$&")
-                                    .replaceAll('"', '""') +
-                                '"',
-                        )
-                        .join(";"),
-                )
-                .join("\r\n");
-        const url = URL.createObjectURL(
-            new Blob([csv], { type: "text/csv;charset=utf-8" }),
-        );
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `balance-${period.from}-${period.to}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-    }
+    const [report, setReport] = useState("balance");
+    const [account, setAccount] = useState("");
+    const [page, setPage] = useState(1);
+    const params = new URLSearchParams({ ...period, report, account, page });
+    const ready =
+        period.from &&
+        period.to &&
+        period.from <= period.to &&
+        (report !== "ledger" || account);
+    const m = useModule(
+        "/accounting/reports?" +
+            (ready
+                ? params
+                : new URLSearchParams({
+                      from: today(),
+                      to: today(),
+                      report: "balance",
+                  })),
+    );
+    const d = ready ? m.data : null;
+    const reportNames = {
+        balance: "Balance des comptes",
+        ledger: "Grand livre par compte",
+        result: "Compte de résultat simplifié",
+        position: "Bilan simplifié",
+        vat: "Récapitulatif TVA",
+    };
     return (
         <div className="module-stack">
             <Feedback m={m} />
             <div className="module-toolbar">
-                <Field label="Du">
-                    <input
-                        type="date"
-                        value={period.from}
-                        onChange={(e) =>
-                            setPeriod({ ...period, from: e.target.value })
-                        }
-                    />
-                </Field>
-                <Field label="Au">
-                    <input
-                        type="date"
-                        value={period.to}
-                        onChange={(e) =>
-                            setPeriod({ ...period, to: e.target.value })
-                        }
-                    />
-                </Field>
-                {d && button("Exporter les soldes de la période", download)}
-            </div>
-            {d && (
-                <>
-                    <div className="module-summary">
-                        <div>
-                            <span>Produits — comptes de classe 7</span>
-                            <strong>{money(products)}</strong>
-                        </div>
-                        <div>
-                            <span>Charges — comptes de classe 6</span>
-                            <strong>{money(charges)}</strong>
-                        </div>
-                        <div>
-                            <span>Résultat des comptes 6 et 7</span>
-                            <strong>{money(products - charges)}</strong>
-                        </div>
-                    </div>
-                    <Panel
-                        title="Soldes par classe de comptes"
-                        note="Synthèse de gestion calculée à partir des écritures comptabilisées sur la période. Les comptes de classe 8 sont présentés séparément ; ce document ne constitue pas une déclaration fiscale."
+                <Field label="État">
+                    <select
+                        value={report}
+                        onChange={(e) => {
+                            const next = e.target.value;
+                            if (next === "ledger" && !account)
+                                setAccount(m.data?.accounts[0]?.code ?? "");
+                            setReport(next);
+                            setPage(1);
+                        }}
                     >
-                        <DataTable
-                            headers={[
-                                "Classe",
-                                "Débit",
-                                "Crédit",
-                                "Solde débiteur net",
-                            ]}
+                        {Object.entries(reportNames).map(([value, name]) => (
+                            <option key={value} value={value}>
+                                {name}
+                            </option>
+                        ))}
+                    </select>
+                </Field>
+                {["from", "to"].map((key) => (
+                    <Field key={key} label={key === "from" ? "Du" : "Au"}>
+                        <input
+                            type="date"
+                            value={period[key]}
+                            onChange={(e) => {
+                                setPeriod({ ...period, [key]: e.target.value });
+                                setPage(1);
+                            }}
+                        />
+                    </Field>
+                ))}
+                {report === "ledger" && (
+                    <Field label="Compte">
+                        <select
+                            value={account}
+                            onChange={(e) => {
+                                setAccount(e.target.value);
+                                setPage(1);
+                            }}
                         >
-                            {Array.from({ length: 8 }, (_, i) =>
-                                String(i + 1),
-                            ).map((prefix) => {
-                                const accounts = d.accounts.filter((a) =>
-                                    a.code.startsWith(prefix),
-                                );
-                                const debit = accounts.reduce(
-                                        (s, a) => s + a.debit,
-                                        0,
-                                    ),
-                                    credit = accounts.reduce(
-                                        (s, a) => s + a.credit,
-                                        0,
-                                    );
-                                return (
-                                    <tr key={prefix}>
-                                        <td>Classe {prefix}</td>
-                                        <td>{money(debit)}</td>
-                                        <td>{money(credit)}</td>
-                                        <td>{money(debit - credit)}</td>
-                                    </tr>
-                                );
-                            })}
-                        </DataTable>
-                        <p className="module-toolbar">
-                            Solde créditeur net des comptes de classe 8 :{" "}
-                            {money(others)}.
-                        </p>
-                    </Panel>
-                </>
+                            <option value="">Choisir un compte</option>
+                            {(m.data?.accounts ?? []).map(({ code, name }) => (
+                                <option key={code} value={code}>
+                                    {code} · {name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
+                )}
+                {ready && (
+                    <a
+                        className="button secondary"
+                        href={`/api/v1/accounting/reports?${params}&format=csv`}
+                    >
+                        Exporter en CSV
+                    </a>
+                )}
+            </div>
+            {period.from > period.to && (
+                <p role="alert">La date de fin doit suivre la date de début.</p>
+            )}
+            {d && (
+                <Panel
+                    title={reportNames[report]}
+                    note={
+                        ["result", "position", "vat"].includes(report)
+                            ? "État de gestion à faire valider avant tout usage déclaratif."
+                            : "Montants calculés à partir des écritures comptabilisées."
+                    }
+                >
+                    <DataTable headers={d.headers} empty={!d.rows.length}>
+                        {d.rows.map((row, index) => (
+                            <tr key={index}>
+                                {row.map((value, column) => (
+                                    <td key={column}>
+                                        {typeof value === "number"
+                                            ? money(value)
+                                            : value}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </DataTable>
+                    {d.pagination && (
+                        <div className="module-toolbar">
+                            {button(
+                                "Précédent",
+                                () => setPage(page - 1),
+                                page <= 1,
+                            )}
+                            <span>
+                                Page {page} / {d.pagination.last_page}
+                            </span>
+                            {button(
+                                "Suivant",
+                                () => setPage(page + 1),
+                                page >= d.pagination.last_page,
+                            )}
+                        </div>
+                    )}
+                </Panel>
             )}
         </div>
     );

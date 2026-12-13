@@ -84,7 +84,16 @@ class Tenant
 
     public static function effectivePermissions(Request $request): array
     {
-        return Entitlements::filter(self::company($request), self::permissions(self::role($request), self::company($request)->id));
+        $company = self::company($request);
+        $member = DocumentAccess::membership($request, $company->id);
+        $permissions = Entitlements::filter($company, self::permissions($member->role, $company->id));
+        if (DocumentAccess::hasLimitedVisibility($request, $company->id, $member)) {
+            $permissions = array_values(array_filter($permissions, fn (string $permission) => ! in_array(
+                explode('.', $permission)[0], ['accounting', 'banking', 'audit', 'stock', 'communications', 'team', 'roles', 'workflows'], true
+            )));
+        }
+
+        return $permissions;
     }
 
     public static function allows(Request $request, string $permission): bool
@@ -115,7 +124,9 @@ class Tenant
 
     public static function table(Request $request, string $table): Builder
     {
-        return DB::table($table)->where($table.'.company_id', self::company($request)->id);
+        $company = self::company($request)->id;
+
+        return DocumentAccess::limit(DB::table($table)->where($table.'.company_id', $company), $table, $company, DocumentAccess::membership($request, $company));
     }
 
     public static function audit(Request $request, string $action, string $type, int $id): void

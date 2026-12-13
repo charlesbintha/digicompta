@@ -1,3 +1,4 @@
+import brandIcon from "./digicsn-icon.webp";
 import { AuditPanel, Pagination } from "./Audit";
 import { AcceptInvitation } from "./Invitations";
 import { SecurityPanel, RecoveryForm } from "./Security";
@@ -26,7 +27,6 @@ import {
     CircleHelp,
     Activity,
     Building2,
-    Layers,
     LoaderCircle,
     Check,
     CreditCard,
@@ -145,10 +145,10 @@ function Brand() {
     return (
         <div className="brand">
             <div className="brand-mark">
-                <Layers size={23} />
+                <img src={brandIcon} width="28" height="28" alt="" />
             </div>
             <span>
-                digi<span className="brand-light">compta</span>
+                Digi<span className="brand-light">CSN</span>
                 <span className="brand-dot">.</span>
             </span>
         </div>
@@ -181,7 +181,7 @@ function Auth({ onLogin }) {
     const [recover, setRecover] = useState(false),
         [challenge, setChallenge] = useState(false),
         [otp, setOtp] = useState("");
-    const [register, setRegister] = useState(false),
+    const [register, setRegister] = useState(() => window.location.hash === "#inscription"),
         [form, setForm] = useState({
             name: "",
             company: "",
@@ -263,7 +263,7 @@ function Auth({ onLogin }) {
             </section>
             <section className="auth-form-section">
                 <div className="auth-form">
-                    <span className="eyebrow">BIENVENUE SUR DIGI-COMPTA</span>
+                    <span className="eyebrow">BIENVENUE SUR DIGICSN</span>
                     {recover ? (
                         <RecoveryForm onBack={() => setRecover(false)} />
                     ) : (
@@ -947,6 +947,10 @@ function App() {
             "expenses",
             "security",
             "activity",
+            "reports",
+            "quotes",
+            "purchases",
+            "stock",
         ].includes(page)
             ? page
             : "";
@@ -1388,7 +1392,7 @@ function App() {
                                 <div>
                                     <div className="eyebrow">
                                         {page === "admin"
-                                            ? "DIGI-COMPTA PLATEFORME"
+                                            ? "DIGICSN PLATEFORME"
                                             : "VOTRE ESPACE DE GESTION"}
                                     </div>
                                     <h1>{headings[page]?.[0]}</h1>
